@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0911">
+    <title>raise chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <section id="loginScreen" class="login-screen">
+            <div class="login-card">
+                <div class="brand">
+                    <div class="brand-icon">r</div>
+                    <h1>raise <span>chat</span></h1>
+                </div>
+
+                <div class="welcome">
+                    <p class="eyebrow">PRIVATE MESSAGING</p>
+                    <h2>Hoş geldin.</h2>
+                    <p>Devam etmek için kendine bir kullanıcı adı belirle.</p>
+                </div>
+
+                <div class="connect">
+                    <label for="usernameInput">Kullanıcı adı</label>
+                    <input type="text" id="usernameInput" placeholder="Kullanıcı adın" maxlength="24">
+                    <button id="loginButton">Sohbete başla</button>
+                </div>
+
+                <p class="login-note">raise chat · PRIVATE SPACE</p>
+            </div>
+        </section>
+
+        <section id="chatScreen" class="chat-layout" hidden>
+            <aside class="sidebar">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">r</div>
+                    <div>
+                        <h1>raise <span>chat</span></h1>
+                        <p>Private messaging</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-divider"></div>
+
+                <div class="sidebar-section">
+                    <div class="section-heading">
+                        <span>SOHBETLER</span>
+                        <span class="section-symbol">✦</span>
+                    </div>
+
+                    <div class="conversation-placeholder">
+                        <div class="placeholder-icon">✉</div>
+                        <p>Henüz sohbet listesi yok.</p>
+                        <span>Davet koduyla yeni bir sohbet başlat.</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-divider"></div>
+
+                <div class="invite-section">
+                    <div class="section-heading">
+                        <span>YENİ SOHBET</span>
+                    </div>
+
+                    <p>Arkadaşının davet kodunu girerek bağlantı kur.</p>
+                    <input type="text" id="inviteCode" placeholder="Davet kodu" maxlength="10">
+                    <button id="connectButton"><span>+</span> Bağlan</button>
+                </div>
+
+                <button class="sidebar-bottom" id="profileButton" type="button" aria-label="Hesap yönetimini aç">
+                    <div class="profile-avatar" id="profileAvatar">O</div>
+                    <div class="profile-info">
+                        <strong id="currentUsername">Kullanıcı</strong>
+                        <span>Hesap yönetimi</span>
+                    </div>
+                    <div class="profile-status"></div>
+                </button>
+            </aside>
+
+            <main class="chat-main">
+                <header class="chat-header">
+                    <button
+                        id="mobileBackButton"
+                        class="mobile-back-button"
+                        type="button"
+                        aria-label="Sohbet listesine dön"
+                    >
+                        ←
+                    </button>
+
+                    <div class="chat-contact">
+                        <div class="contact-avatar">✦</div>
+                        <div>
+                            <h2>raise chat</h2>
+                            <p>Özel sohbet alanın</p>
+                        </div>
+                    </div>
+
+                    <div class="header-actions">
+                        <span class="secure-label">
+                            <span class="secure-dot"></span>
+                            Bağlantı aktif
+                        </span>
+                    </div>
+                </header>
+
+                <section class="messages" id="messages">
+                    <div class="empty-state">
+                        <div class="empty-icon">✦</div>
+                        <h3>Konuşmaya başla</h3>
+                        <p>Henüz mesaj yok. İlk mesajını gönder!</p>
+                    </div>
+                </section>
+
+                <footer class="message-footer">
+                    <section class="message-input">
+                        <input type="text" id="messageInput" placeholder="Mesajını yaz..." autocomplete="off" maxlength="5000">
+                        <button id="sendButton" aria-label="Mesaj gönder">
+                            <span>➤</span>
+                        </button>
+                    </section>
+
+                    <p class="message-hint">ENTER tuşuyla mesaj gönderebilirsin.</p>
+                </footer>
+            </main>
+        </section>
+
+        <!-- HESAP YÖNETİMİ PENCERESİ -->
+        <div class="account-overlay" id="accountModal" hidden>
+            <section class="account-modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+
+                <header class="account-modal-header">
+                    <div>
+                        <p class="eyebrow">raise chat</p>
+                        <h2 id="accountModalTitle">Hesap yönetimi</h2>
+                    </div>
+
+                    <button class="modal-close" id="closeAccountModal" type="button" aria-label="Pencereyi kapat">×</button>
+                </header>
+
+                <div class="account-identity">
+                    <div class="account-avatar" id="accountAvatar">O</div>
+                    <div>
+                        <strong id="accountUsername">Kullanıcı</strong>
+                        <span>Hesap bilgilerin</span>
+                    </div>
+                </div>
+
+                <div class="account-field">
+                    <label for="newUsernameInput">Kullanıcı adını değiştir</label>
+
+                    <div class="username-edit-row">
+                        <input
+                            id="newUsernameInput"
+                            type="text"
+                            maxlength="24"
+                            minlength="3"
+                            placeholder="Yeni kullanıcı adı"
+                        >
+
+                        <button id="saveUsernameButton" type="button">
+                            Değişiklikleri kaydet
+                        </button>
+                    </div>
+
+                    <small>3-24 karakter arasında olmalı.</small>
+                </div>
+
+                <div class="account-detail">
+                    <div class="detail-copy">
+                        <div>
+                            <span>HESAP KİMLİĞİ</span>
+                            <p id="accountId">-</p>
+                        </div>
+
+                        <button id="copyAccountIdButton" type="button">Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="account-detail">
+                    <div class="detail-copy">
+                        <div>
+                            <span>DAVET KODUN</span>
+                            <p id="accountInviteCode">-</p>
+                        </div>
+
+                        <button id="copyInviteCodeButton" type="button">Kopyala</button>
+                    </div>
+
+                    <div class="account-detail">
+                        <span>DAVET BAĞLANTISI</span>
+                        <p id="accountInviteLink">Henüz oluşturulmadı</p>
+                        <button id="copyInviteLinkButton" type="button">
+                            Davet bağlantısını kopyala
+                        </button>
+                    </div>
+                </div>
+
+                <div class="account-detail created-detail">
+                    <span>HESAP OLUŞTURULMA TARİHİ</span>
+                    <p id="accountCreatedAt">-</p>
+                </div>
+
+                <p class="account-note">
+                    Hesap kimliğini ve davet kodunu yalnızca güvendiğin kişilerle paylaş.
+                </p>
+            </section>
+        </div>
+
+        <footer class="app-footer">raise chat · 2026</footer>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

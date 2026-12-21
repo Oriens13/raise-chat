@@ -1,0 +1,1058 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #0b0911;
+    --panel: #12101a;
+    --panel-light: #191624;
+    --panel-hover: #211b30;
+    --purple: #9b6cff;
+    --purple-light: #b995ff;
+    --purple-dark: #7544c9;
+    --text: #f5f0ff;
+    --muted: #8e879e;
+    --border: #292238;
+    --success: #55d6a0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 75% 15%, #29174235, transparent 40%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Inter', Arial, sans-serif;
+    overflow: hidden;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+input {
+    min-width: 0;
+    outline: none;
+}
+
+/* ANA UYGULAMA */
+
+.app {
+    width: 100%;
+    height: 100vh;
+    padding: 20px;
+}
+
+.app-footer {
+    display: none;
+}
+
+/* MARKA */
+
+.brand,
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 25px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #b58aff, #7040bd);
+    box-shadow: 0 0 25px #9862ef50;
+}
+
+.brand h1,
+.sidebar-brand h1 {
+    font-size: 19px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.brand h1 span,
+.sidebar-brand h1 span {
+    color: var(--purple-light);
+}
+
+.sidebar-brand p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* GİRİŞ EKRANI */
+
+.login-screen {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 42px;
+    background: #14111e;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 20px 80px #00000070,
+                0 0 45px #8d55d510;
+}
+
+.login-card .brand {
+    justify-content: center;
+    margin-bottom: 48px;
+}
+
+.welcome {
+    margin-bottom: 30px;
+}
+
+.welcome .eyebrow {
+    color: var(--purple-light);
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.welcome h2 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.login-card .connect {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.connect label {
+    font-size: 12px;
+    color: #c8bfd9;
+}
+
+.connect input,
+.invite-section input {
+    width: 100%;
+    height: 49px;
+    padding: 0 15px;
+    background: #0d0b14;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    transition: 0.2s;
+}
+
+input::placeholder {
+    color: #696276;
+}
+
+input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px #9b6cff18;
+}
+
+.connect button,
+.invite-section button {
+    height: 48px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a477f4, #7545c6);
+    box-shadow: 0 5px 20px #9b6cff25;
+}
+
+.connect button:hover,
+.invite-section button:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.login-note {
+    text-align: center;
+    color: #615970;
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 35px;
+}
+
+/* ANA SOHBET DÜZENİ */
+
+.chat-layout {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 80px #00000060;
+}
+
+/* SOL PANEL */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: #100e17;
+    border-right: 1px solid var(--border);
+    padding: 25px 20px;
+}
+
+.sidebar-brand {
+    min-height: 50px;
+}
+
+.sidebar-divider {
+    height: 1px;
+    flex-shrink: 0;
+    background: var(--border);
+    margin: 24px 0;
+}
+
+.sidebar-section,
+.invite-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-section {
+    min-height: 0;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #aaa0bb;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.section-symbol {
+    color: var(--purple-light);
+}
+
+.conversation-placeholder {
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+}
+
+.placeholder-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #9b6cff15;
+    color: var(--purple-light);
+    font-size: 20px;
+}
+
+.conversation-placeholder p {
+    color: #c9c0d8;
+    font-size: 12px;
+}
+
+.conversation-placeholder span {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.invite-section {
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.invite-section > p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.invite-section input {
+    height: 43px;
+}
+
+.invite-section button {
+    height: 43px;
+}
+
+.invite-section button span {
+    font-size: 18px;
+    margin-right: 5px;
+}
+
+.sidebar-bottom {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 20px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    background: transparent;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar-bottom:hover {
+    background: #9b6cff12;
+}
+
+.profile-avatar,
+.contact-avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #a477f4, #60369f);
+    color: white;
+    font-weight: 800;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.profile-info strong {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-info span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.profile-status,
+.secure-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 10px #55d6a080;
+}
+
+.profile-status {
+    margin-left: auto;
+}
+
+/* SAĞ SOHBET ALANI */
+
+.chat-main {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(ellipse at 70% 30%, #44236a0c, transparent 50%),
+        #15121d;
+}
+
+.chat-header {
+    height: 82px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+}
+
+.chat-contact {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.contact-avatar {
+    width: 43px;
+    height: 43px;
+    background: #9b6cff20;
+    color: var(--purple-light);
+    border: 1px solid #9b6cff40;
+}
+
+.chat-contact h2 {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.chat-contact p {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.secure-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #aaa0bb;
+    font-size: 10px;
+}
+
+/* MOBİL GERİ DÜĞMESİ */
+
+.mobile-back-button {
+    display: none;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--purple-light);
+    background: #211b30;
+    font-size: 23px;
+}
+
+.mobile-back-button:hover {
+    background: #342449;
+}
+
+/* MESAJ ALANI */
+
+.messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 28px;
+}
+
+.messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+    background: #49345f;
+    border-radius: 10px;
+}
+
+.empty-state {
+    flex: 1;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    background: #9b6cff15;
+    border: 1px solid #9b6cff30;
+    color: var(--purple-light);
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.empty-state h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MESAJ GÖNDERME */
+
+.message-footer {
+    flex-shrink: 0;
+    padding: 18px 28px 20px;
+    border-top: 1px solid var(--border);
+    background: #12101a;
+}
+
+.message-input {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.message-input input {
+    flex: 1;
+    height: 52px;
+    padding: 0 18px;
+    color: white;
+    background: #0c0a13;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.message-input input:focus {
+    border-color: var(--purple);
+}
+
+.message-input button {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: linear-gradient(135deg, #a477f4, #7545c6);
+    border: none;
+    border-radius: 13px;
+    font-size: 20px;
+    box-shadow: 0 5px 20px #9b6cff30;
+}
+
+.message-input button:hover {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+}
+
+.message-hint {
+    color: #655e71;
+    font-size: 9px;
+    margin-top: 11px;
+    letter-spacing: 0.5px;
+}
+
+/* ESKİ BOŞ MESAJ YAZISI */
+
+.empty-message {
+    color: var(--muted);
+    text-align: center;
+    margin: auto;
+    font-size: 12px;
+}
+
+/* HESAP YÖNETİMİ */
+
+.sidebar-bottom:focus-visible,
+.account-modal button:focus-visible {
+    outline: 2px solid var(--purple-light);
+    outline-offset: 3px;
+}
+
+.account-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 3, 10, 0.78);
+    backdrop-filter: blur(9px);
+}
+
+.account-overlay[hidden] {
+    display: none !important;
+}
+
+.account-modal {
+    width: min(100%, 520px);
+    max-height: min(90dvh, 760px);
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid #49345f;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #191423, #100e17 75%);
+    box-shadow: 0 25px 90px #000a, 0 0 45px #9b6cff18;
+}
+
+.account-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.account-modal-header .eyebrow {
+    color: var(--purple-light);
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.account-modal-header h2 {
+    font-size: 22px;
+}
+
+.modal-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #d8c9f2;
+    background: #211b30;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.modal-close:hover {
+    background: #342449;
+}
+
+/* PROFİL */
+
+.account-identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: #ffffff05;
+}
+
+.account-avatar {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #a477f4, #60369f);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.account-identity strong,
+.account-identity span {
+    display: block;
+}
+
+.account-identity strong {
+    font-size: 15px;
+}
+
+.account-identity span {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* KULLANICI ADI DEĞİŞTİRME */
+
+.account-field {
+    margin-bottom: 18px;
+}
+
+.account-field label {
+    display: block;
+    margin-bottom: 9px;
+    color: #d9cdec;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.username-edit-row {
+    display: flex;
+    gap: 9px;
+}
+
+.username-edit-row input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #fff;
+    background: #0d0b14;
+}
+
+.username-edit-row button,
+.detail-copy button {
+    flex-shrink: 0;
+    padding: 0 13px;
+    border: 1px solid #8058bd;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, #875bd1, #623aa4);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.username-edit-row button:hover,
+.detail-copy button:hover {
+    filter: brightness(1.15);
+}
+
+.account-field small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+/* HESAP BİLGİLERİ */
+
+.account-detail {
+    padding: 14px 15px;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #ffffff04;
+}
+
+.detail-copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.detail-copy span,
+.created-detail span {
+    display: block;
+    color: #9f91b5;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.detail-copy p,
+.created-detail p {
+    color: #eee8ff;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.detail-copy button {
+    min-height: 34px;
+}
+
+.account-note {
+    margin-top: 17px;
+    color: #82788f;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+/* MOBİL UYUMLULUK */
+
+@media (max-width: 760px) {
+    body {
+        overflow: hidden;
+    }
+
+    .app {
+        height: 100dvh;
+        padding: 0;
+    }
+
+    .chat-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        height: 100%;
+        border-radius: 0;
+        border: none;
+    }
+
+    /* MOBİL SOHBET LİSTESİ */
+
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 12px 16px;
+        border-right: none;
+        border-bottom: none;
+    }
+
+    .sidebar-brand {
+        min-height: 38px;
+        flex-shrink: 0;
+    }
+
+    .sidebar-brand .brand-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+    }
+
+    .sidebar-brand h1 {
+        font-size: 15px;
+    }
+
+    .sidebar-brand p {
+        display: none;
+    }
+
+    .sidebar-divider {
+        display: block;
+        margin: 16px 0;
+        flex-shrink: 0;
+    }
+
+    .sidebar-section {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 100px;
+    }
+
+    .conversation-placeholder {
+        min-height: 100px;
+        padding: 12px 0;
+    }
+
+    .invite-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        margin-top: 12px;
+        flex-shrink: 0;
+    }
+
+    .invite-section .section-heading,
+    .invite-section > p {
+        display: none;
+    }
+
+    .invite-section input {
+        min-width: 0;
+    }
+
+    .invite-section button {
+        width: 90px;
+    }
+
+    .sidebar-bottom {
+        display: flex;
+        margin-top: 12px;
+        padding: 12px 8px 0;
+        flex-shrink: 0;
+    }
+
+    .profile-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .profile-info {
+        gap: 3px;
+    }
+
+    /* MESAJ EKRANI BAŞLANGIÇTA GİZLİ */
+
+    .chat-main {
+        display: none;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+    }
+
+    /* SOHBET SEÇİLİNCE */
+
+    .chat-layout.mobile-chat-open .sidebar {
+        display: none;
+    }
+
+    .chat-layout.mobile-chat-open .chat-main {
+        display: flex;
+    }
+
+    .chat-header {
+        height: 67px;
+        min-height: 67px;
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .mobile-back-button {
+        display: inline-flex;
+    }
+
+    .chat-contact {
+        flex: 1;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .contact-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    .chat-contact h2 {
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chat-contact p {
+        font-size: 9px;
+    }
+
+    .secure-label {
+        font-size: 0;
+        gap: 0;
+    }
+
+    .secure-dot {
+        width: 9px;
+        height: 9px;
+    }
+
+    .messages {
+        flex: 1;
+        min-height: 0;
+        padding: 17px 13px;
+        overflow-y: auto;
+    }
+
+    .message-footer {
+        padding: 12px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .message-input {
+        gap: 8px;
+    }
+
+    .message-input input {
+        height: 47px;
+        padding: 0 13px;
+        font-size: 14px;
+    }
+
+    .message-input button {
+        width: 47px;
+        height: 47px;
+    }
+
+    .message-hint {
+        font-size: 8px;
+    }
+
+    /* HESAP PENCERESİ */
+
+    .account-overlay {
+        align-items: flex-end;
+        padding: 10px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .account-modal {
+        width: 100%;
+        max-height: 92dvh;
+        overflow-y: auto;
+        padding: 22px 18px;
+        border-radius: 20px 20px 14px 14px;
+    }
+
+    .account-modal-header h2 {
+        font-size: 20px;
+    }
+
+    .username-edit-row {
+        flex-direction: column;
+    }
+
+    .username-edit-row input {
+        width: 100%;
+    }
+
+    .username-edit-row button {
+        min-height: 43px;
+    }
+
+    .detail-copy {
+        align-items: flex-start;
+    }
+}
+
+/* KÜÇÜK TELEFONLAR */
+
+@media (max-width: 420px) {
+    .login-card {
+        padding: 28px 22px;
+        border-radius: 18px;
+    }
+
+    .welcome h2 {
+        font-size: 25px;
+    }
+
+    .chat-contact h2 {
+        font-size: 12px;
+    }
+}
