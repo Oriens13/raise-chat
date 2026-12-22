@@ -17,6 +17,7 @@ const loginScreen = document.getElementById("loginScreen");
 const chatScreen = document.getElementById("chatScreen");
 const mobileBackButton = document.getElementById("mobileBackButton");
 console.log("Mobil geri butonu:", mobileBackButton);
+
 const usernameInput = document.getElementById("usernameInput");
 const loginButton = document.getElementById("loginButton");
 const currentUsername = document.getElementById("currentUsername");
@@ -25,6 +26,10 @@ const inviteCode = document.getElementById("inviteCode");
 const connectButton = document.getElementById("connectButton");
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
+
+const enableNotificationsButton =
+    document.getElementById("enableNotificationsButton");
+
 const messages = document.getElementById("messages");
 
 const conversationPlaceholder =
@@ -40,6 +45,8 @@ const chatHeaderSubtitle =
 let currentUserId = null;
 let currentConversationId = null;
 let realtimeChannel = null;
+let notificationChannel = null;
+
 let username = "";
 let chatUsernames = {};
 let conversations = [];
@@ -95,7 +102,7 @@ function showEmptyChat() {
     }
 
     if (chatHeaderTitle) {
-        chatHeaderTitle.textContent = "ORIENS CHAT";
+        chatHeaderTitle.textContent = "raise chat";
     }
 
     if (chatHeaderSubtitle) {
@@ -323,6 +330,174 @@ if (newUsernameInput) {
     });
 }
 
+// BİLDİRİM SİSTEMİ
+
+// Bildirim butonunun durumunu ayarla
+function updateNotificationButton() {
+    if (!enableNotificationsButton) return;
+
+    if (!("Notification" in window)) {
+        enableNotificationsButton.textContent = "Bildirim desteklenmiyor";
+        enableNotificationsButton.disabled = true;
+        return;
+    }
+
+    if (Notification.permission === "granted") {
+        enableNotificationsButton.textContent = "✓ Bildirimler açık";
+        enableNotificationsButton.disabled = true;
+    } else if (Notification.permission === "denied") {
+        enableNotificationsButton.textContent = "Bildirim izni engellendi";
+        enableNotificationsButton.disabled = true;
+    } else {
+        enableNotificationsButton.textContent = "🔔 Bildirimleri aç";
+        enableNotificationsButton.disabled = false;
+    }
+}
+
+// Bildirim izni iste
+async function enableNotifications() {
+    if (!("Notification" in window)) {
+        alert("Tarayıcın masaüstü bildirimlerini desteklemiyor.");
+        return;
+    }
+
+    if (!currentUserId) {
+        alert("Önce hesabına giriş yapmalısın.");
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        alert("Bildirimler için HTTPS veya localhost bağlantısı gerekiyor.");
+        return;
+    }
+
+    try {
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            updateNotificationButton();
+            alert("Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.");
+            return;
+        }
+
+        updateNotificationButton();
+        startNotificationListener();
+
+        alert("Bildirimler etkinleştirildi.");
+    } catch (error) {
+        console.error("Bildirim izni hatası:", error);
+        alert("Bildirimler etkinleştirilemedi.");
+    }
+}
+
+// Tüm sohbetlerden gelen mesajları dinle
+function startNotificationListener() {
+    if (!currentUserId || notificationChannel) return;
+
+    if (
+        !("Notification" in window) ||
+        Notification.permission !== "granted"
+    ) {
+        return;
+    }
+
+    notificationChannel = supabase
+        .channel("raise-chat-notifications-" + currentUserId)
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "messages"
+            },
+            async (payload) => {
+                const newMessage = payload.new;
+
+                if (!newMessage) return;
+
+                // Kendi mesajlarımız için bildirim gösterme
+                if (newMessage.sender_id === currentUserId) return;
+
+                // Açık olan sohbet için bildirim gösterme
+                if (
+                    currentConversationId ===
+                    newMessage.conversation_id
+                ) {
+                    return;
+                }
+
+                if (Notification.permission !== "granted") return;
+
+                // Gönderenin adını sohbet listesinden bul
+                let conversation = conversations.find(
+                    (item) =>
+                        item.conversation_id ===
+                        newMessage.conversation_id
+                );
+
+                // Sohbet listesinde bulunmuyorsa listeyi yenile
+                if (!conversation) {
+                    await loadConversations();
+
+                    conversation = conversations.find(
+                        (item) =>
+                            item.conversation_id ===
+                            newMessage.conversation_id
+                    );
+                }
+
+                const senderName =
+                    conversation?.other_username || "Yeni mesaj";
+
+                const notification = new Notification(senderName, {
+                    body: newMessage.body || "Yeni bir mesaj gönderdi.",
+                    tag: "raise-chat-" + newMessage.conversation_id
+                });
+
+                // Bildirime tıklanınca ilgili sohbeti aç
+                notification.onclick = async () => {
+                    window.focus();
+
+                    try {
+                        await loadConversations();
+
+                        const targetConversation = conversations.find(
+                            (item) =>
+                                item.conversation_id ===
+                                newMessage.conversation_id
+                        );
+
+                        if (targetConversation) {
+                            await openConversation(
+                                newMessage.conversation_id
+                            );
+                        }
+                    } catch (error) {
+                        console.error(
+                            "Bildirimden sohbet açma hatası:",
+                            error
+                        );
+                    }
+
+                    notification.close();
+                };
+            }
+        )
+        .subscribe((status) => {
+            console.log("BİLDİRİM DİNLEYİCİSİ:", status);
+        });
+}
+
+// Bildirim butonu olayı
+if (enableNotificationsButton) {
+    enableNotificationsButton.addEventListener(
+        "click",
+        enableNotifications
+    );
+}
+
+updateNotificationButton();
+
 // Uygulamayı başlat
 async function initializeApp() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -397,6 +572,16 @@ async function initializeApp() {
         }
 
         authReady = true;
+
+        // Daha önce bildirim izni verilmişse dinleyiciyi başlat
+        if (
+            "Notification" in window &&
+            Notification.permission === "granted" &&
+            profile
+        ) {
+            updateNotificationButton();
+            startNotificationListener();
+        }
     } catch (error) {
         console.error("Uygulama başlatılamadı:", error);
         alert("Uygulama başlatılamadı: " + error.message);
@@ -464,6 +649,15 @@ async function login() {
         console.log("Davet kodun:", profile.invite_code);
 
         await loadConversations();
+
+        // İzin daha önce verilmişse bildirimleri başlat
+        if (
+            "Notification" in window &&
+            Notification.permission === "granted"
+        ) {
+            updateNotificationButton();
+            startNotificationListener();
+        }
     } catch (error) {
         console.error("Profil oluşturma hatası:", error);
         alert("Kayıt başarısız: " + error.message);
@@ -702,6 +896,7 @@ function showMobileConversationList() {
 if (mobileBackButton) {
     mobileBackButton.addEventListener("click", showMobileConversationList);
 }
+
 async function openConversation(conversationId) {
     const selected = conversations.find(
         (item) => item.conversation_id === conversationId
@@ -710,9 +905,11 @@ async function openConversation(conversationId) {
     if (!selected) return;
 
     currentConversationId = conversationId;
-if (chatScreen) {
-    chatScreen.classList.add("mobile-chat-open");
-}   
+
+    if (chatScreen) {
+        chatScreen.classList.add("mobile-chat-open");
+    }
+
     if (chatHeaderTitle) {
         chatHeaderTitle.textContent = selected.other_username || "Sohbet";
     }
