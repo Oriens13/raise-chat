@@ -521,10 +521,29 @@ function startNotificationListener() {
                 schema: "public",
                 table: "messages"
             },
-            async (payload) => {
-                console.log("BİLDİRİM EVENT GELDİ:", payload);
-                await showMessageNotification(payload.new);
-            }
+         async (payload) => {
+    console.log("BİLDİRİM EVENT GELDİ:", payload);
+
+    const newMessage = payload?.new;
+
+    if (!newMessage) return;
+
+    // Yeni mesaj açık olan sohbete aitse ekranı yenile.
+    if (
+        currentConversationId &&
+        newMessage.conversation_id === currentConversationId
+    ) {
+        console.log("AÇIK SOHBETTE YENİ MESAJ ALGILANDI.");
+
+        await showMessages();
+    }
+
+    // Sol taraftaki sohbet listesini güncelle.
+    await loadConversations();
+
+    // Bildirimi oluştur.
+    await showMessageNotification(newMessage);
+}
         )
         .subscribe((status) => {
             console.log("BİLDİRİM DİNLEYİCİSİ:", status);
