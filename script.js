@@ -3,13 +3,15 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://mlljhxdqpibzkxldhmez.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WTaC55ECAvP2Jq47qDqWWg_vmQf-w7k";
 
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: {window.supabaseTest = supabase;
+    auth: {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true
     }
 });
+
 
 // HTML ELEMANLARI
 const loginScreen = document.getElementById("loginScreen");
