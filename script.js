@@ -1,4 +1,3 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://mlljhxdqpibzkxldhmez.supabase.co";
@@ -454,7 +453,6 @@ async function showMessageNotification(newMessage) {
 
     const senderName = await getNotificationSenderName(newMessage);
 
-    // İzin kontrolünü tekrar yap
     if (Notification.permission !== "granted") return;
 
     try {
@@ -523,7 +521,6 @@ function startNotificationListener() {
             },
             async (payload) => {
                 console.log("BİLDİRİM EVENT GELDİ:", payload);
-
                 await showMessageNotification(payload.new);
             }
         )
@@ -635,7 +632,6 @@ async function initializeApp() {
 
         authReady = true;
 
-        // Daha önce izin verildiyse bildirimleri başlat
         if (
             "Notification" in window &&
             Notification.permission === "granted" &&
@@ -730,7 +726,6 @@ async function login() {
         loginButton.disabled = false;
     }
 }
-
 if (loginButton) {
     loginButton.addEventListener("click", login);
 }
@@ -742,7 +737,6 @@ if (usernameInput) {
         }
     });
 }
-
 // ======================================================
 // SOHBET LİSTESİ
 // ======================================================
@@ -777,7 +771,6 @@ async function loadConversations() {
         if (realtimeChannel) {
             const oldChannel = realtimeChannel;
             realtimeChannel = null;
-
             await supabase.removeChannel(oldChannel);
         }
 
@@ -1127,35 +1120,61 @@ async function showMessages() {
 async function subscribeToMessages(conversationId) {
     if (!conversationId) return;
 
+    // Önce önceki sohbet kanalını kapat.
     if (realtimeChannel) {
         const oldChannel = realtimeChannel;
         realtimeChannel = null;
-
         await supabase.removeChannel(oldChannel);
     }
 
+    // Kullanıcı bu sırada başka bir sohbete geçtiyse eski kanalı açma.
     if (currentConversationId !== conversationId) return;
 
+    /*
+      Supabase tarafında conversation_id filtresi kullanmıyoruz.
+      Gelen mesajın sohbet kontrolünü tarayıcı tarafında yapıyoruz.
+    */
     const channel = supabase
-        .channel("raise-chat-" + conversationId)
+        .channel("raise-chat-conversation-" + conversationId + "-" + currentUserId)
         .on(
             "postgres_changes",
             {
                 event: "INSERT",
                 schema: "public",
-                table: "messages",
-                filter: "conversation_id=eq." + conversationId
+                table: "messages"
             },
-            async () => {
+            async (payload) => {
+                const newMessage = payload?.new;
+
+                if (!newMessage) return;
+
+                // Başka bir sohbete ait mesajları bu ekrana uygulama.
+                if (newMessage.conversation_id !== conversationId) return;
+
+                console.log("SOHBET MESAJ EVENTİ:", newMessage);
+                console.log("DİNLENEN SOHBET:", conversationId);
+                console.log("AÇIK SOHBET:", currentConversationId);
+
+                // Olay geldiğinde hâlâ aynı sohbet açıksa mesajları yeniden yükle.
                 if (currentConversationId === conversationId) {
                     await showMessages();
                 }
 
+                // Sol taraftaki son mesaj önizlemesini de güncelle.
                 await loadConversations();
             }
         )
         .subscribe((status) => {
-            console.log("REALTIME DURUMU:", status);
+            console.log("SOHBET REALTIME DURUMU:", status);
+            console.log("SOHBET KANAL ID:", conversationId);
+
+            if (
+                status === "CHANNEL_ERROR" ||
+                status === "TIMED_OUT" ||
+                status === "CLOSED"
+            ) {
+                console.error("Sohbet Realtime bağlantısı kurulamadı/kesildi.");
+            }
         });
 
     realtimeChannel = channel;
@@ -1228,6 +1247,38 @@ if (messageInput) {
         }
     });
 }
+
+// ======================================================
+// SEKMEYE GERİ DÖNÜNCE AÇIK SOHBETİ YENİLE
+// ======================================================
+
+let lastConversationRefresh = 0;
+
+async function refreshOpenConversation() {
+    if (!currentUserId || !currentConversationId) return;
+
+    // Aynı anda üst üste birden fazla yenileme başlatma.
+    const now = Date.now();
+
+    if (now - lastConversationRefresh < 800) return;
+
+    lastConversationRefresh = now;
+
+    try {
+        await showMessages();
+        await loadConversations();
+    } catch (error) {
+        console.error("Sohbet yenileme hatası:", error);
+    }
+}
+
+window.addEventListener("focus", refreshOpenConversation);
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        refreshOpenConversation();
+    }
+});
 
 // ======================================================
 // SOHBET GİZLEME
