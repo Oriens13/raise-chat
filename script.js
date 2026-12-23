@@ -1096,7 +1096,10 @@ async function showMessages() {
         console.error("Mesajlar yüklenemedi:", error);
         return;
     }
-
+console.log("MESAJ SORGUSU SONUCU:", data);
+console.log("MESAJ SAYISI:", data?.length);
+console.log("AÇIK SOHBET:", selectedConversationId);
+console.log("OTURUM KULLANICISI:", currentUserId);
     if (currentConversationId !== selectedConversationId) return;
 
     messages.innerHTML = "";
