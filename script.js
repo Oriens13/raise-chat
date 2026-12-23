@@ -1087,11 +1087,11 @@ async function showMessages() {
     }
 
     const { data, error } = await supabase
-        .from("messages")
-        .select("id, sender_id, body, created_at")
-        .eq("conversation_id", selectedConversationId)
-        .order("created_at", { ascending: true });
-
+    .from("messages")
+    .select("id, sender_id, body, created_at")
+    .eq("conversation_id", selectedConversationId)
+    .order("created_at", { ascending: false })
+    .limit(1000);
     if (error) {
         console.error("Mesajlar yüklenemedi:", error);
         return;
@@ -1110,7 +1110,7 @@ console.log("OTURUM KULLANICISI:", currentUserId);
         return;
     }
 
-    data.forEach((item) => {
+    [...data].reverse().forEach((item) => {
         const message = document.createElement("div");
         const isMine = item.sender_id === currentUserId;
 
