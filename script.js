@@ -12,11 +12,10 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     }
 });
 
-// HTML elemanları
+// HTML ELEMANLARI
 const loginScreen = document.getElementById("loginScreen");
 const chatScreen = document.getElementById("chatScreen");
 const mobileBackButton = document.getElementById("mobileBackButton");
-console.log("Mobil geri butonu:", mobileBackButton);
 
 const usernameInput = document.getElementById("usernameInput");
 const loginButton = document.getElementById("loginButton");
@@ -41,20 +40,22 @@ const chatHeaderTitle =
 const chatHeaderSubtitle =
     document.querySelector(".chat-contact p");
 
-// Uygulama değişkenleri
+// UYGULAMA DEĞİŞKENLERİ
 let currentUserId = null;
 let currentConversationId = null;
+
 let realtimeChannel = null;
 let notificationChannel = null;
 
 let username = "";
 let chatUsernames = {};
 let conversations = [];
+
 let authReady = false;
 let currentInviteCode = "";
 let profileCreatedAt = null;
 
-// Hesap yönetimi HTML elemanları
+// HESAP YÖNETİMİ ELEMANLARI
 const profileButton = document.getElementById("profileButton");
 const accountModal = document.getElementById("accountModal");
 const accountInviteLink = document.getElementById("accountInviteLink");
@@ -70,7 +71,7 @@ const saveUsernameButton = document.getElementById("saveUsernameButton");
 const copyAccountIdButton = document.getElementById("copyAccountIdButton");
 const copyInviteCodeButton = document.getElementById("copyInviteCodeButton");
 
-// Hesap penceresini body içerisine taşı
+// HESAP PENCERESİNİ BODY İÇERİSİNE TAŞI
 if (accountModal) {
     document.body.appendChild(accountModal);
     accountModal.style.zIndex = "99999";
@@ -78,7 +79,7 @@ if (accountModal) {
     accountModal.style.inset = "0";
 }
 
-// Profil avatarını güncelle
+// PROFİL AVATARINI GÜNCELLE
 function updateProfileAvatar(name) {
     const avatar = document.getElementById("profileAvatar");
 
@@ -89,7 +90,7 @@ function updateProfileAvatar(name) {
     }
 }
 
-// Sohbet ekranının boş durumunu göster
+// BOŞ SOHBET EKRANI
 function showEmptyChat() {
     if (messages) {
         messages.innerHTML = `
@@ -110,19 +111,20 @@ function showEmptyChat() {
     }
 }
 
-// Davet bağlantısı oluştur
+// DAVET BAĞLANTISI OLUŞTUR
 function generateInviteLink() {
     if (!currentInviteCode) return "";
 
     const url = new URL(window.location.href);
     url.search = "";
     url.hash = "";
+
     url.searchParams.set("invite", currentInviteCode);
 
     return url.toString();
 }
 
-// Hesap penceresindeki bilgileri güncelle
+// HESAP PENCERESİ BİLGİLERİ
 function updateAccountModalInfo() {
     if (accountAvatar) {
         accountAvatar.textContent = username
@@ -168,7 +170,7 @@ function updateAccountModalInfo() {
     }
 }
 
-// Hesap penceresini aç
+// HESAP PENCERESİNİ AÇ
 function openAccountModal() {
     if (!currentUserId || !accountModal) return;
 
@@ -182,7 +184,7 @@ function openAccountModal() {
     console.log("Hesap penceresi açıldı.");
 }
 
-// Hesap penceresini kapat
+// HESAP PENCERESİNİ KAPAT
 function closeAccountWindow() {
     if (accountModal) {
         accountModal.hidden = true;
@@ -192,7 +194,7 @@ function closeAccountWindow() {
     document.body.classList.remove("modal-open");
 }
 
-// Bilgiyi panoya kopyala
+// PANoya KOPYALA
 async function copyAccountValue(value, label) {
     if (!value) {
         alert("Kopyalanacak bilgi bulunamadı.");
@@ -208,7 +210,7 @@ async function copyAccountValue(value, label) {
     }
 }
 
-// Kullanıcı adını değiştir
+// KULLANICI ADINI DEĞİŞTİR
 async function saveUsername() {
     const requestedUsername = newUsernameInput?.value.trim() || "";
 
@@ -268,7 +270,7 @@ async function saveUsername() {
     }
 }
 
-// Hesap yönetimi olayları
+// HESAP YÖNETİMİ OLAYLARI
 if (profileButton) {
     profileButton.addEventListener("click", openAccountModal);
 }
@@ -326,35 +328,47 @@ if (saveUsernameButton) {
 
 if (newUsernameInput) {
     newUsernameInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") saveUsername();
+        if (event.key === "Enter") {
+            saveUsername();
+        }
     });
 }
 
+// ======================================================
 // BİLDİRİM SİSTEMİ
+// ======================================================
 
-// Bildirim butonunun durumunu ayarla
+// BİLDİRİM BUTONU
 function updateNotificationButton() {
     if (!enableNotificationsButton) return;
 
     if (!("Notification" in window)) {
-        enableNotificationsButton.textContent = "Bildirim desteklenmiyor";
+        enableNotificationsButton.textContent =
+            "Bildirim desteklenmiyor";
+
         enableNotificationsButton.disabled = true;
         return;
     }
 
     if (Notification.permission === "granted") {
-        enableNotificationsButton.textContent = "✓ Bildirimler açık";
+        enableNotificationsButton.textContent =
+            "✓ Bildirimler açık";
+
         enableNotificationsButton.disabled = true;
     } else if (Notification.permission === "denied") {
-        enableNotificationsButton.textContent = "Bildirim izni engellendi";
+        enableNotificationsButton.textContent =
+            "Bildirim izni engellendi";
+
         enableNotificationsButton.disabled = true;
     } else {
-        enableNotificationsButton.textContent = "🔔 Bildirimleri aç";
+        enableNotificationsButton.textContent =
+            "🔔 Bildirimleri aç";
+
         enableNotificationsButton.disabled = false;
     }
 }
 
-// Bildirim izni iste
+// BİLDİRİM İZNİ İSTE
 async function enableNotifications() {
     if (!("Notification" in window)) {
         alert("Tarayıcın masaüstü bildirimlerini desteklemiyor.");
@@ -374,13 +388,15 @@ async function enableNotifications() {
     try {
         const permission = await Notification.requestPermission();
 
+        updateNotificationButton();
+
         if (permission !== "granted") {
-            updateNotificationButton();
-            alert("Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.");
+            alert(
+                "Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsin."
+            );
             return;
         }
 
-        updateNotificationButton();
         startNotificationListener();
 
         alert("Bildirimler etkinleştirildi.");
@@ -390,9 +406,44 @@ async function enableNotifications() {
     }
 }
 
-// Tüm sohbetlerden gelen mesajları dinle
-function startNotificationListener() {
-    if (!currentUserId || notificationChannel) return;
+// BİLDİRİMDE GÖNDERENİN ADINI BUL
+async function getNotificationSenderName(newMessage) {
+    const conversation = conversations.find(
+        (item) =>
+            item.conversation_id === newMessage.conversation_id
+    );
+
+    if (conversation?.other_username) {
+        return conversation.other_username;
+    }
+
+    try {
+        const { data, error } = await supabase.rpc(
+            "get_chat_usernames",
+            {
+                p_conversation_id: newMessage.conversation_id
+            }
+        );
+
+        if (error) throw error;
+
+        const sender = (data || []).find(
+            (user) => user.user_id === newMessage.sender_id
+        );
+
+        return sender?.username || "Yeni mesaj";
+    } catch (error) {
+        console.error("Bildirim göndereni bulunamadı:", error);
+        return "Yeni mesaj";
+    }
+}
+
+// BİLDİRİM OLUŞTUR
+async function showMessageNotification(newMessage) {
+    if (!newMessage || !newMessage.conversation_id) return;
+
+    // Kendi mesajlarımız için bildirim gösterme
+    if (newMessage.sender_id === currentUserId) return;
 
     if (
         !("Notification" in window) ||
@@ -401,7 +452,67 @@ function startNotificationListener() {
         return;
     }
 
-    notificationChannel = supabase
+    const senderName = await getNotificationSenderName(newMessage);
+
+    // İzin kontrolünü tekrar yap
+    if (Notification.permission !== "granted") return;
+
+    try {
+        const notification = new Notification(senderName, {
+            body: newMessage.body || "Yeni bir mesaj gönderdi.",
+            tag: "raise-chat-" + newMessage.conversation_id
+        });
+
+        notification.onclick = async () => {
+            window.focus();
+
+            try {
+                await loadConversations();
+
+                const targetConversation = conversations.find(
+                    (item) =>
+                        item.conversation_id ===
+                        newMessage.conversation_id
+                );
+
+                if (targetConversation) {
+                    await openConversation(newMessage.conversation_id);
+                } else {
+                    console.warn(
+                        "Bildirime ait sohbet listede bulunamadı."
+                    );
+                }
+            } catch (error) {
+                console.error(
+                    "Bildirimden sohbet açma hatası:",
+                    error
+                );
+            }
+
+            notification.close();
+        };
+    } catch (error) {
+        console.error("Bildirim oluşturma hatası:", error);
+    }
+}
+
+// TÜM SOHBETLERİ DİNLE
+function startNotificationListener() {
+    if (!currentUserId) return;
+
+    if (
+        !("Notification" in window) ||
+        Notification.permission !== "granted"
+    ) {
+        return;
+    }
+
+    if (notificationChannel) {
+        console.log("Bildirim dinleyicisi zaten çalışıyor.");
+        return;
+    }
+
+    const channel = supabase
         .channel("raise-chat-notifications-" + currentUserId)
         .on(
             "postgres_changes",
@@ -411,84 +522,31 @@ function startNotificationListener() {
                 table: "messages"
             },
             async (payload) => {
-                const newMessage = payload.new;
+                console.log("BİLDİRİM EVENT GELDİ:", payload);
 
-                if (!newMessage) return;
-
-                // Kendi mesajlarımız için bildirim gösterme
-                if (newMessage.sender_id === currentUserId) return;
-
-                // Açık olan sohbet için bildirim gösterme
-                if (
-                    currentConversationId ===
-                    newMessage.conversation_id
-                ) {
-                    return;
-                }
-
-                if (Notification.permission !== "granted") return;
-
-                // Gönderenin adını sohbet listesinden bul
-                let conversation = conversations.find(
-                    (item) =>
-                        item.conversation_id ===
-                        newMessage.conversation_id
-                );
-
-                // Sohbet listesinde bulunmuyorsa listeyi yenile
-                if (!conversation) {
-                    await loadConversations();
-
-                    conversation = conversations.find(
-                        (item) =>
-                            item.conversation_id ===
-                            newMessage.conversation_id
-                    );
-                }
-
-                const senderName =
-                    conversation?.other_username || "Yeni mesaj";
-
-                const notification = new Notification(senderName, {
-                    body: newMessage.body || "Yeni bir mesaj gönderdi.",
-                    tag: "raise-chat-" + newMessage.conversation_id
-                });
-
-                // Bildirime tıklanınca ilgili sohbeti aç
-                notification.onclick = async () => {
-                    window.focus();
-
-                    try {
-                        await loadConversations();
-
-                        const targetConversation = conversations.find(
-                            (item) =>
-                                item.conversation_id ===
-                                newMessage.conversation_id
-                        );
-
-                        if (targetConversation) {
-                            await openConversation(
-                                newMessage.conversation_id
-                            );
-                        }
-                    } catch (error) {
-                        console.error(
-                            "Bildirimden sohbet açma hatası:",
-                            error
-                        );
-                    }
-
-                    notification.close();
-                };
+                await showMessageNotification(payload.new);
             }
         )
         .subscribe((status) => {
             console.log("BİLDİRİM DİNLEYİCİSİ:", status);
+
+            if (
+                status === "CHANNEL_ERROR" ||
+                status === "TIMED_OUT" ||
+                status === "CLOSED"
+            ) {
+                console.error("Bildirim Realtime bağlantısı kesildi.");
+
+                if (notificationChannel === channel) {
+                    notificationChannel = null;
+                }
+            }
         });
+
+    notificationChannel = channel;
 }
 
-// Bildirim butonu olayı
+// BİLDİRİM BUTONU
 if (enableNotificationsButton) {
     enableNotificationsButton.addEventListener(
         "click",
@@ -498,7 +556,10 @@ if (enableNotificationsButton) {
 
 updateNotificationButton();
 
-// Uygulamayı başlat
+// ======================================================
+// UYGULAMAYI BAŞLAT
+// ======================================================
+
 async function initializeApp() {
     const urlParams = new URLSearchParams(window.location.search);
     const incomingInviteCode = urlParams.get("invite");
@@ -527,6 +588,7 @@ async function initializeApp() {
                 await supabase.auth.signInAnonymously();
 
             if (error) throw error;
+
             session = data.session;
         }
 
@@ -573,7 +635,7 @@ async function initializeApp() {
 
         authReady = true;
 
-        // Daha önce bildirim izni verilmişse dinleyiciyi başlat
+        // Daha önce izin verildiyse bildirimleri başlat
         if (
             "Notification" in window &&
             Notification.permission === "granted" &&
@@ -590,7 +652,10 @@ async function initializeApp() {
     }
 }
 
-// Profil oluşturma
+// ======================================================
+// PROFİL OLUŞTURMA
+// ======================================================
+
 async function login() {
     if (!authReady) return;
 
@@ -622,11 +687,12 @@ async function login() {
 
         username = profile.username;
 
-        const { data: profileDetails, error: detailsError } = await supabase
-            .from("profiles")
-            .select("invite_code, created_at")
-            .eq("id", currentUserId)
-            .single();
+        const { data: profileDetails, error: detailsError } =
+            await supabase
+                .from("profiles")
+                .select("invite_code, created_at")
+                .eq("id", currentUserId)
+                .single();
 
         if (detailsError) throw detailsError;
 
@@ -646,11 +712,10 @@ async function login() {
         if (chatScreen) chatScreen.hidden = false;
 
         console.log("Profil oluşturuldu:", username);
-        console.log("Davet kodun:", profile.invite_code);
+        console.log("Davet kodun:", currentInviteCode);
 
         await loadConversations();
 
-        // İzin daha önce verilmişse bildirimleri başlat
         if (
             "Notification" in window &&
             Notification.permission === "granted"
@@ -672,11 +737,16 @@ if (loginButton) {
 
 if (usernameInput) {
     usernameInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") login();
+        if (event.key === "Enter") {
+            login();
+        }
     });
 }
 
-// Sohbet listesini getir
+// ======================================================
+// SOHBET LİSTESİ
+// ======================================================
+
 async function loadConversations() {
     const { data, error } = await supabase.rpc("get_my_conversations");
 
@@ -705,15 +775,17 @@ async function loadConversations() {
         currentConversationId = null;
 
         if (realtimeChannel) {
-            await supabase.removeChannel(realtimeChannel);
+            const oldChannel = realtimeChannel;
             realtimeChannel = null;
+
+            await supabase.removeChannel(oldChannel);
         }
 
         showEmptyChat();
     }
 }
 
-// Sol sohbet listesini çiz
+// SOHBET LİSTESİNİ ÇİZ
 function renderConversationList() {
     if (!conversationPlaceholder) return;
 
@@ -801,7 +873,7 @@ function renderConversationList() {
 
         info.append(name, preview);
 
-        // Üç nokta menü düğmesi
+        // ÜÇ NOKTA MENÜSÜ
         const menuButton = document.createElement("button");
         menuButton.type = "button";
         menuButton.textContent = "⋮";
@@ -819,7 +891,6 @@ function renderConversationList() {
             flexShrink: "0"
         });
 
-        // Açılır seçenek menüsü
         const menu = document.createElement("div");
         menu.className = "conversation-options-menu";
 
@@ -857,6 +928,7 @@ function renderConversationList() {
         hideButton.addEventListener("click", async (event) => {
             event.stopPropagation();
             menu.style.display = "none";
+
             await hideConversation(conversation.conversation_id);
         });
 
@@ -886,7 +958,10 @@ function renderConversationList() {
     });
 }
 
-// Seçilen sohbeti aç
+// ======================================================
+// SOHBET AÇMA VE MOBİL GEÇİŞLER
+// ======================================================
+
 function showMobileConversationList() {
     if (chatScreen) {
         chatScreen.classList.remove("mobile-chat-open");
@@ -921,10 +996,16 @@ async function openConversation(conversationId) {
     renderConversationList();
 
     await showMessages();
-    subscribeToMessages();
+
+    if (currentConversationId !== conversationId) return;
+
+    await subscribeToMessages(conversationId);
 }
 
-// Davet koduyla bağlantı
+// ======================================================
+// DAVET KODUYLA BAĞLANTI
+// ======================================================
+
 if (connectButton) {
     connectButton.addEventListener("click", async () => {
         const code = inviteCode?.value.trim() || "";
@@ -967,7 +1048,10 @@ if (connectButton) {
     });
 }
 
-// Mesajları yükle
+// ======================================================
+// MESAJLARI YÜKLE
+// ======================================================
+
 async function showMessages() {
     if (!currentConversationId || !messages) return;
 
@@ -1036,29 +1120,34 @@ async function showMessages() {
     messages.scrollTop = messages.scrollHeight;
 }
 
-// Realtime mesaj dinleyicisi
-function subscribeToMessages() {
-    if (!currentConversationId) return;
+// ======================================================
+// REALTIME MESAJ DİNLEYİCİSİ
+// ======================================================
+
+async function subscribeToMessages(conversationId) {
+    if (!conversationId) return;
 
     if (realtimeChannel) {
-        supabase.removeChannel(realtimeChannel);
+        const oldChannel = realtimeChannel;
         realtimeChannel = null;
+
+        await supabase.removeChannel(oldChannel);
     }
 
-    const subscribedConversationId = currentConversationId;
+    if (currentConversationId !== conversationId) return;
 
-    realtimeChannel = supabase
-        .channel("oriens-chat-" + subscribedConversationId)
+    const channel = supabase
+        .channel("raise-chat-" + conversationId)
         .on(
             "postgres_changes",
             {
                 event: "INSERT",
                 schema: "public",
                 table: "messages",
-                filter: "conversation_id=eq." + subscribedConversationId
+                filter: "conversation_id=eq." + conversationId
             },
             async () => {
-                if (currentConversationId === subscribedConversationId) {
+                if (currentConversationId === conversationId) {
                     await showMessages();
                 }
 
@@ -1068,11 +1157,21 @@ function subscribeToMessages() {
         .subscribe((status) => {
             console.log("REALTIME DURUMU:", status);
         });
+
+    realtimeChannel = channel;
 }
 
-// Mesaj gönderme
+// ======================================================
+// MESAJ GÖNDERME
+// ======================================================
+
 async function sendMessage() {
     const messageText = messageInput?.value.trim() || "";
+
+    if (!currentUserId) {
+        alert("Önce hesabına giriş yapmalısın.");
+        return;
+    }
 
     if (!currentConversationId) {
         alert("Önce bir sohbete bağlanmalısın.");
@@ -1081,28 +1180,39 @@ async function sendMessage() {
 
     if (!messageText) return;
 
-    sendButton.disabled = true;
+    if (sendButton) {
+        sendButton.disabled = true;
+    }
 
     try {
+        const conversationId = currentConversationId;
+
         const { error } = await supabase
             .from("messages")
             .insert({
-                conversation_id: currentConversationId,
+                conversation_id: conversationId,
                 sender_id: currentUserId,
                 body: messageText
             });
 
         if (error) throw error;
 
-        messageInput.value = "";
+        if (messageInput) {
+            messageInput.value = "";
+        }
 
-        await showMessages();
+        if (currentConversationId === conversationId) {
+            await showMessages();
+        }
+
         await loadConversations();
     } catch (error) {
         console.error("Mesaj gönderme hatası:", error);
         alert("Mesaj gönderilemedi: " + error.message);
     } finally {
-        sendButton.disabled = false;
+        if (sendButton) {
+            sendButton.disabled = false;
+        }
     }
 }
 
@@ -1119,7 +1229,10 @@ if (messageInput) {
     });
 }
 
-// Sohbeti yalnızca mevcut kullanıcının listesinden gizle
+// ======================================================
+// SOHBET GİZLEME
+// ======================================================
+
 async function hideConversation(conversationId) {
     const confirmed = confirm(
         "Bu sohbet yalnızca senin listenden kaldırılacak. " +
@@ -1139,8 +1252,10 @@ async function hideConversation(conversationId) {
             currentConversationId = null;
 
             if (realtimeChannel) {
-                await supabase.removeChannel(realtimeChannel);
+                const oldChannel = realtimeChannel;
                 realtimeChannel = null;
+
+                await supabase.removeChannel(oldChannel);
             }
         }
 
@@ -1153,5 +1268,8 @@ async function hideConversation(conversationId) {
     }
 }
 
-// Başlat
+// ======================================================
+// BAŞLAT
+// ======================================================
+
 initializeApp();
