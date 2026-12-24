@@ -36,7 +36,14 @@ const stickerGrid = document.getElementById("stickerGrid");
 const closeStickerPanel = document.getElementById("closeStickerPanel");
 const uploadStickerButton = document.getElementById("uploadStickerButton");
 const stickerFileInput = document.getElementById("stickerFileInput");
+const stickerSearchInput =
+    document.getElementById("stickerSearchInput");
 
+const stickerSearchButton =
+    document.getElementById("stickerSearchButton");
+
+const stickerSearchResults =
+    document.getElementById("stickerSearchResults");
 // GIF ELEMANLARI
 const gifButton = document.getElementById("gifButton");
 const gifPanel = document.getElementById("gifPanel");
@@ -79,7 +86,7 @@ let currentInviteCode = "";
 let profileCreatedAt = null;
 
 let gifSearchRequestId = 0;
-
+let stickerSearchRequestId = 0;
 // ======================================================
 // HESAP YÖNETİMİ ELEMANLARI
 // ======================================================
@@ -542,7 +549,20 @@ if (closeStickerPanel) {
         }
     });
 }
+// STICKER ARAMA OLAYLARI
 
+if (stickerSearchButton) {
+    stickerSearchButton.addEventListener("click", searchStickers);
+}
+
+if (stickerSearchInput) {
+    stickerSearchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchStickers();
+        }
+    });
+}
 // EMOJI STICKER GÖNDER
 
 async function sendSticker(emoji) {
@@ -707,7 +727,188 @@ async function uploadCustomSticker(file) {
         }
     }
 }
+// ======================================================
+// GIPHY STICKER ARAMA
+// ======================================================
 
+function showStickerSearchMessage(text) {
+    if (!stickerSearchResults) return;
+
+    stickerSearchResults.innerHTML = "";
+
+    const message = document.createElement("p");
+    message.className = "gif-empty-message";
+    message.textContent = text;
+
+    stickerSearchResults.appendChild(message);
+}
+
+function renderStickerSearchResults(results) {
+    if (!stickerSearchResults) return;
+
+    stickerSearchResults.innerHTML = "";
+
+    if (!results.length) {
+        showStickerSearchMessage("Bu aramayla eşleşen sticker bulunamadı.");
+        return;
+    }
+
+    results.forEach((sticker) => {
+        if (!sticker.url) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "gif-result-button";
+        button.title = sticker.title || "Sticker gönder";
+
+        const image = document.createElement("img");
+        image.src = sticker.url;
+        image.alt = sticker.title || "Sticker";
+        image.loading = "lazy";
+
+        image.onerror = () => {
+            button.remove();
+
+            if (!stickerSearchResults.children.length) {
+                showStickerSearchMessage("Sticker önizlemeleri yüklenemedi.");
+            }
+        };
+
+        button.appendChild(image);
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            await sendOnlineSticker(sticker);
+            button.disabled = false;
+        });
+
+        stickerSearchResults.appendChild(button);
+    });
+
+    if (!stickerSearchResults.children.length) {
+        showStickerSearchMessage("Sticker önizlemeleri yüklenemedi.");
+    }
+}
+
+async function searchStickers() {
+    if (!stickerSearchInput || !stickerSearchButton || !stickerSearchResults) {
+        console.error("Sticker arama HTML elemanları bulunamadı.");
+        return;
+    }
+
+    const searchTerm = stickerSearchInput.value.trim();
+
+    if (!searchTerm) {
+        showStickerSearchMessage("Aramak istediğin stickerı yaz.");
+        stickerSearchInput.focus();
+        return;
+    }
+
+    const requestId = ++stickerSearchRequestId;
+
+    stickerSearchButton.disabled = true;
+    showStickerSearchMessage("Stickerlar aranıyor...");
+
+    try {
+        const params = new URLSearchParams({
+            api_key: GIPHY_API_KEY,
+            q: searchTerm,
+            limit: "25",
+            offset: "0",
+            rating: "pg-13",
+            lang: "tr"
+        });
+
+        const response = await fetch(
+            `https://api.giphy.com/v1/stickers/search?${params}`
+        );
+
+        if (!response.ok) {
+            throw new Error(`GIPHY API hatası: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (requestId !== stickerSearchRequestId) return;
+
+        if (!Array.isArray(data.data)) {
+            throw new Error("GIPHY geçerli bir sonuç döndürmedi.");
+        }
+
+        const results = data.data
+            .map((sticker) => ({
+                url:
+                    sticker.images?.fixed_height?.url ||
+                    sticker.images?.fixed_width?.url ||
+                    sticker.images?.original?.url ||
+                    null,
+
+                sourceUrl: sticker.url || "",
+                title: sticker.title || "Sticker"
+            }))
+            .filter((sticker) => sticker.url);
+
+        renderStickerSearchResults(results);
+
+    } catch (error) {
+        console.error("Sticker arama hatası:", error);
+
+        if (requestId === stickerSearchRequestId) {
+            showStickerSearchMessage(
+                "Stickerlar yüklenemedi. API anahtarını veya internet bağlantını kontrol et."
+            );
+        }
+    } finally {
+        if (requestId === stickerSearchRequestId) {
+            stickerSearchButton.disabled = false;
+        }
+    }
+}
+// ÇEVRİM İÇİ STICKER GÖNDER
+
+async function sendOnlineSticker(sticker) {
+    if (!currentUserId || !currentConversationId) {
+        alert("Önce bir sohbete bağlanmalısın.");
+        return;
+    }
+
+    if (!sticker?.url) {
+        alert("Sticker bağlantısı bulunamadı.");
+        return;
+    }
+
+    const conversationId = currentConversationId;
+
+    try {
+        const { error } = await supabase
+            .from("messages")
+            .insert({
+                conversation_id: conversationId,
+                sender_id: currentUserId,
+                body: "Sticker gönderdi",
+                message_type: "sticker",
+                sticker_url: null,
+                gif_url: sticker.url,
+                gif_source_url: sticker.sourceUrl || null
+            });
+
+        if (error) throw error;
+
+        if (stickerPanel) {
+            stickerPanel.hidden = true;
+        }
+
+        if (currentConversationId === conversationId) {
+            await showMessages();
+        }
+
+        await loadConversations();
+
+    } catch (error) {
+        console.error("Çevrim içi sticker gönderme hatası:", error);
+        alert("Sticker gönderilemedi: " + error.message);
+    }
+}
 // ======================================================
 // GIPHY GIF ARAMA VE GÖNDERME SİSTEMİ
 // ======================================================
@@ -1968,6 +2169,31 @@ async function showMessages() {
 
                     message.appendChild(errorText);
                 }
+            } else if (item.gif_url) {
+                const stickerImage = document.createElement("img");
+
+                stickerImage.src = item.gif_url;
+                stickerImage.alt = "Gönderilen sticker";
+                stickerImage.loading = "lazy";
+                stickerImage.className = "message-sticker";
+
+                Object.assign(stickerImage.style, {
+                    display: "block",
+                    maxWidth: "180px",
+                    maxHeight: "180px",
+                    width: "auto",
+                    height: "auto",
+                    objectFit: "contain",
+                    borderRadius: "9px"
+                });
+
+                stickerImage.onerror = () => {
+                    stickerImage.alt = "Sticker yüklenemedi";
+                    stickerImage.style.display = "none";
+                };
+
+                message.appendChild(stickerImage);
+
             } else {
                 const emojiSticker = document.createElement("div");
                 emojiSticker.textContent = item.body || "✨";
