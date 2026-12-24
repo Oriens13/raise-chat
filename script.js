@@ -1066,6 +1066,7 @@ if (connectButton) {
 // MESAJLARI YÜKLE
 // ======================================================
 
+
 async function showMessages() {
     if (!currentConversationId || !messages) return;
 
@@ -1087,19 +1088,17 @@ async function showMessages() {
     }
 
     const { data, error } = await supabase
-    .from("messages")
-    .select("id, sender_id, body, created_at")
-    .eq("conversation_id", selectedConversationId)
-    .order("created_at", { ascending: false })
-    .limit(1000);
+        .from("messages")
+        .select("id, sender_id, body, created_at")
+        .eq("conversation_id", selectedConversationId)
+        .order("created_at", { ascending: false })
+        .limit(1000);
+
     if (error) {
         console.error("Mesajlar yüklenemedi:", error);
         return;
     }
-console.log("MESAJ SORGUSU SONUCU:", data);
-console.log("MESAJ SAYISI:", data?.length);
-console.log("AÇIK SOHBET:", selectedConversationId);
-console.log("OTURUM KULLANICISI:", currentUserId);
+
     if (currentConversationId !== selectedConversationId) return;
 
     messages.innerHTML = "";
@@ -1110,14 +1109,85 @@ console.log("OTURUM KULLANICISI:", currentUserId);
         return;
     }
 
-    [...data].reverse().forEach((item) => {
+    const sortedMessages = [...data].reverse();
+
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+
+    function getDateKey(date) {
+        return date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, "0") + "-" +
+            String(date.getDate()).padStart(2, "0");
+    }
+
+    function getDateLabel(date) {
+        if (getDateKey(date) === getDateKey(today)) {
+            return "Bugün";
+        }
+
+        if (getDateKey(date) === getDateKey(yesterday)) {
+            return "Dün";
+        }
+
+        return date.toLocaleDateString("tr-TR", {
+            day: "numeric",
+            month: "long"
+        });
+    }
+
+    let previousDateKey = null;
+
+    sortedMessages.forEach((item) => {
+        const messageDate = new Date(item.created_at);
+
+        // Gün değiştiğinde tarih ayıracı ekle.
+        const currentDateKey = getDateKey(messageDate);
+
+        if (currentDateKey !== previousDateKey) {
+            const dateDivider = document.createElement("div");
+            dateDivider.textContent = getDateLabel(messageDate);
+
+            Object.assign(dateDivider.style, {
+                textAlign: "center",
+                color: "#c4b5d5",
+                fontSize: "12px",
+                margin: "18px auto",
+                padding: "6px 12px",
+                background: "#30283e",
+                borderRadius: "12px",
+                width: "fit-content"
+            });
+
+            messages.appendChild(dateDivider);
+            previousDateKey = currentDateKey;
+        }
+
         const message = document.createElement("div");
         const isMine = item.sender_id === currentUserId;
 
         const senderName =
             chatUsernames[item.sender_id] || "Bilinmeyen kullanıcı";
 
-        message.textContent = senderName + ": " + item.body;
+        const messageText = document.createElement("div");
+        messageText.textContent = senderName + ": " + item.body;
+
+        const timeText = document.createElement("div");
+        timeText.textContent = messageDate.toLocaleTimeString("tr-TR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Europe/Istanbul"
+        });
+
+        Object.assign(timeText.style, {
+            fontSize: "11px",
+            color: "#d8c9e8",
+            textAlign: "right",
+            marginTop: "5px"
+        });
+
+        message.appendChild(messageText);
+        message.appendChild(timeText);
 
         Object.assign(message.style, {
             background: isMine ? "#713fc4" : "#30283e",
@@ -1136,6 +1206,7 @@ console.log("OTURUM KULLANICISI:", currentUserId);
 
     messages.scrollTop = messages.scrollHeight;
 }
+
 
 // ======================================================
 // REALTIME MESAJ DİNLEYİCİSİ
