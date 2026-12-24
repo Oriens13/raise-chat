@@ -1,8 +1,8 @@
+
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://mlljhxdqpibzkxldhmez.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WTaC55ECAvP2Jq47qDqWWg_vmQf-w7k";
-
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: {
@@ -12,8 +12,10 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     }
 });
 
-
+// ======================================================
 // HTML ELEMANLARI
+// ======================================================
+
 const loginScreen = document.getElementById("loginScreen");
 const chatScreen = document.getElementById("chatScreen");
 const mobileBackButton = document.getElementById("mobileBackButton");
@@ -26,6 +28,22 @@ const inviteCode = document.getElementById("inviteCode");
 const connectButton = document.getElementById("connectButton");
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
+
+const stickerButton = document.getElementById("stickerButton");
+const stickerPanel = document.getElementById("stickerPanel");
+const stickerGrid = document.getElementById("stickerGrid");
+const closeStickerPanel = document.getElementById("closeStickerPanel");
+const uploadStickerButton = document.getElementById("uploadStickerButton");
+const stickerFileInput = document.getElementById("stickerFileInput");
+
+// GIF ELEMANLARI
+const gifButton = document.getElementById("gifButton");
+const gifPanel = document.getElementById("gifPanel");
+const closeGifPanel = document.getElementById("closeGifPanel");
+const gifSearchInput = document.getElementById("gifSearchInput");
+const gifSearchButton = document.getElementById("gifSearchButton");
+const gifResults = document.getElementById("gifResults");
+const gifAttribution = document.getElementById("gifAttribution");
 
 const enableNotificationsButton =
     document.getElementById("enableNotificationsButton");
@@ -41,7 +59,10 @@ const chatHeaderTitle =
 const chatHeaderSubtitle =
     document.querySelector(".chat-contact p");
 
+// ======================================================
 // UYGULAMA DEĞİŞKENLERİ
+// ======================================================
+
 let currentUserId = null;
 let currentConversationId = null;
 
@@ -56,7 +77,12 @@ let authReady = false;
 let currentInviteCode = "";
 let profileCreatedAt = null;
 
+let gifSearchRequestId = 0;
+
+// ======================================================
 // HESAP YÖNETİMİ ELEMANLARI
+// ======================================================
+
 const profileButton = document.getElementById("profileButton");
 const accountModal = document.getElementById("accountModal");
 const accountInviteLink = document.getElementById("accountInviteLink");
@@ -80,7 +106,10 @@ if (accountModal) {
     accountModal.style.inset = "0";
 }
 
-// PROFİL AVATARINI GÜNCELLE
+// ======================================================
+// PROFİL AVATARI
+// ======================================================
+
 function updateProfileAvatar(name) {
     const avatar = document.getElementById("profileAvatar");
 
@@ -91,7 +120,10 @@ function updateProfileAvatar(name) {
     }
 }
 
+// ======================================================
 // BOŞ SOHBET EKRANI
+// ======================================================
+
 function showEmptyChat() {
     if (messages) {
         messages.innerHTML = `
@@ -110,9 +142,20 @@ function showEmptyChat() {
     if (chatHeaderSubtitle) {
         chatHeaderSubtitle.textContent = "Özel sohbet alanın";
     }
+
+    if (stickerPanel) {
+        stickerPanel.hidden = true;
+    }
+
+    if (gifPanel) {
+        gifPanel.hidden = true;
+    }
 }
 
-// DAVET BAĞLANTISI OLUŞTUR
+// ======================================================
+// DAVET BAĞLANTISI
+// ======================================================
+
 function generateInviteLink() {
     if (!currentInviteCode) return "";
 
@@ -125,7 +168,10 @@ function generateInviteLink() {
     return url.toString();
 }
 
-// HESAP PENCERESİ BİLGİLERİ
+// ======================================================
+// HESAP PENCERESİ
+// ======================================================
+
 function updateAccountModalInfo() {
     if (accountAvatar) {
         accountAvatar.textContent = username
@@ -171,7 +217,6 @@ function updateAccountModalInfo() {
     }
 }
 
-// HESAP PENCERESİNİ AÇ
 function openAccountModal() {
     if (!currentUserId || !accountModal) return;
 
@@ -185,7 +230,6 @@ function openAccountModal() {
     console.log("Hesap penceresi açıldı.");
 }
 
-// HESAP PENCERESİNİ KAPAT
 function closeAccountWindow() {
     if (accountModal) {
         accountModal.hidden = true;
@@ -195,7 +239,6 @@ function closeAccountWindow() {
     document.body.classList.remove("modal-open");
 }
 
-// PANoya KOPYALA
 async function copyAccountValue(value, label) {
     if (!value) {
         alert("Kopyalanacak bilgi bulunamadı.");
@@ -211,7 +254,10 @@ async function copyAccountValue(value, label) {
     }
 }
 
+// ======================================================
 // KULLANICI ADINI DEĞİŞTİR
+// ======================================================
+
 async function saveUsername() {
     const requestedUsername = newUsernameInput?.value.trim() || "";
 
@@ -271,7 +317,8 @@ async function saveUsername() {
     }
 }
 
-// HESAP YÖNETİMİ OLAYLARI
+// HESAP OLAYLARI
+
 if (profileButton) {
     profileButton.addEventListener("click", openAccountModal);
 }
@@ -295,6 +342,22 @@ document.addEventListener("keydown", (event) => {
         !accountModal.hidden
     ) {
         closeAccountWindow();
+    }
+
+    if (
+        event.key === "Escape" &&
+        stickerPanel &&
+        !stickerPanel.hidden
+    ) {
+        stickerPanel.hidden = true;
+    }
+
+    if (
+        event.key === "Escape" &&
+        gifPanel &&
+        !gifPanel.hidden
+    ) {
+        gifPanel.hidden = true;
     }
 });
 
@@ -336,10 +399,555 @@ if (newUsernameInput) {
 }
 
 // ======================================================
+// STICKER SİSTEMİ
+// ======================================================
+
+const stickerCategories = {
+    "Yüzler": [
+        "😀", "😃", "😄", "😁",
+        "😂", "🤣", "🥹", "😊",
+        "😍", "🥰", "😘", "😎",
+        "🤩", "🥳", "😜", "🤪",
+        "😭", "😡", "🤔", "🙄",
+        "😴", "🤗", "🫡", "🤯"
+    ],
+
+    "Tepkiler": [
+        "👍", "👎", "👏", "🙌",
+        "🤝", "👌", "✌️", "🤞",
+        "🫶", "💪", "🙏", "🫰",
+        "🤌", "👀", "💀", "🗿",
+        "🔥", "💯", "✨", "⭐"
+    ],
+
+    "Kalpler": [
+        "❤️", "🧡", "💛", "💚",
+        "💙", "💜", "🖤", "🤍",
+        "🤎", "💖", "💗", "💓",
+        "💞", "💕", "💘", "💝"
+    ],
+
+    "Eğlence": [
+        "🎉", "🎊", "🥂", "🎂",
+        "🎁", "🎈", "🎮", "🎯",
+        "🚀", "⚡", "🌈", "☀️",
+        "🌙", "🍀", "🐱", "🐼",
+        "🐸", "🦊", "🐻", "🐧"
+    ]
+};
+
+let activeStickerCategory = "Yüzler";
+
+// STICKER PANELİNİ OLUŞTUR
+
+function renderStickerPanel() {
+    if (!stickerGrid) return;
+
+    stickerGrid.innerHTML = "";
+
+    const categoryBar = document.createElement("div");
+    categoryBar.className = "sticker-categories";
+
+    Object.keys(stickerCategories).forEach((category) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = category;
+
+        Object.assign(button.style, {
+            padding: "7px 10px",
+            margin: "0 4px 8px 0",
+            border: "1px solid #49345f",
+            borderRadius: "8px",
+            background: activeStickerCategory === category
+                ? "#713fc4"
+                : "#211a2d",
+            color: "#ffffff",
+            cursor: "pointer",
+            fontSize: "12px"
+        });
+
+        button.addEventListener("click", () => {
+            activeStickerCategory = category;
+            renderStickerPanel();
+        });
+
+        categoryBar.appendChild(button);
+    });
+
+    stickerGrid.appendChild(categoryBar);
+
+    const stickerItems = document.createElement("div");
+    stickerItems.className = "sticker-items";
+
+    Object.assign(stickerItems.style, {
+        display: "grid",
+        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+        gap: "8px"
+    });
+
+    stickerCategories[activeStickerCategory].forEach((emoji) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = emoji;
+        button.title = "Sticker gönder";
+
+        Object.assign(button.style, {
+            minHeight: "52px",
+            border: "1px solid #49345f",
+            borderRadius: "10px",
+            background: "#211a2d",
+            color: "#ffffff",
+            fontSize: "27px",
+            cursor: "pointer"
+        });
+
+        button.addEventListener("click", async () => {
+            await sendSticker(emoji);
+        });
+
+        stickerItems.appendChild(button);
+    });
+
+    stickerGrid.appendChild(stickerItems);
+}
+
+// STICKER PANELİNİ AÇ / KAPAT
+
+if (stickerButton && stickerPanel) {
+    stickerButton.addEventListener("click", () => {
+        if (!currentConversationId) {
+            alert("Önce bir sohbet açmalısın.");
+            return;
+        }
+
+        if (gifPanel) {
+            gifPanel.hidden = true;
+        }
+
+        stickerPanel.hidden = !stickerPanel.hidden;
+
+        if (!stickerPanel.hidden) {
+            renderStickerPanel();
+        }
+    });
+}
+
+if (closeStickerPanel) {
+    closeStickerPanel.addEventListener("click", () => {
+        if (stickerPanel) {
+            stickerPanel.hidden = true;
+        }
+    });
+}
+
+// EMOJI STICKER GÖNDER
+
+async function sendSticker(emoji) {
+    if (!currentUserId || !currentConversationId) {
+        alert("Önce bir sohbete bağlanmalısın.");
+        return;
+    }
+
+    const conversationId = currentConversationId;
+
+    try {
+        const { error } = await supabase
+            .from("messages")
+            .insert({
+                conversation_id: conversationId,
+                sender_id: currentUserId,
+                body: emoji,
+                message_type: "sticker",
+                sticker_url: null
+            });
+
+        if (error) throw error;
+
+        if (stickerPanel) {
+            stickerPanel.hidden = true;
+        }
+
+        if (currentConversationId === conversationId) {
+            await showMessages();
+        }
+
+        await loadConversations();
+    } catch (error) {
+        console.error("Sticker gönderme hatası:", error);
+        alert("Sticker gönderilemedi: " + error.message);
+    }
+}
+
+// KENDİ STICKERINI YÜKLEME BUTONU
+
+if (uploadStickerButton && stickerFileInput) {
+    uploadStickerButton.addEventListener("click", () => {
+        if (!currentConversationId) {
+            alert("Önce bir sohbet açmalısın.");
+            return;
+        }
+
+        stickerFileInput.click();
+    });
+
+    stickerFileInput.addEventListener("change", async () => {
+        const file = stickerFileInput.files?.[0];
+
+        if (!file) return;
+
+        await uploadCustomSticker(file);
+
+        stickerFileInput.value = "";
+    });
+}
+
+// ÖZEL GÖRSEL STICKER YÜKLE
+
+async function uploadCustomSticker(file) {
+    if (!currentUserId || !currentConversationId) {
+        alert("Önce bir sohbete bağlanmalısın.");
+        return;
+    }
+
+    const allowedTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Yalnızca PNG, JPG, WEBP veya GIF görselleri yükleyebilirsin.");
+        return;
+    }
+
+    const maxSize = 2 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+        alert("Sticker dosyası en fazla 2 MB olabilir.");
+        return;
+    }
+
+    if (file.size === 0) {
+        alert("Boş bir dosya yüklenemez.");
+        return;
+    }
+
+    const conversationId = currentConversationId;
+
+    if (uploadStickerButton) {
+        uploadStickerButton.disabled = true;
+        uploadStickerButton.textContent = "Yükleniyor...";
+    }
+
+    try {
+        const extensionMap = {
+            "image/png": "png",
+            "image/jpeg": "jpg",
+            "image/webp": "webp",
+            "image/gif": "gif"
+        };
+
+        const extension = extensionMap[file.type];
+
+        const fileName =
+            currentUserId + "/" +
+            crypto.randomUUID() + "." +
+            extension;
+
+        const { error: uploadError } = await supabase
+            .storage
+            .from("stickers")
+            .upload(fileName, file, {
+                contentType: file.type,
+                upsert: false
+            });
+
+        if (uploadError) throw uploadError;
+
+        const { error: messageError } = await supabase
+            .from("messages")
+            .insert({
+                conversation_id: conversationId,
+                sender_id: currentUserId,
+                body: "Sticker gönderdi",
+                message_type: "sticker",
+                sticker_url: fileName
+            });
+
+        if (messageError) {
+            await supabase
+                .storage
+                .from("stickers")
+                .remove([fileName]);
+
+            throw messageError;
+        }
+
+        if (stickerPanel) {
+            stickerPanel.hidden = true;
+        }
+
+        if (currentConversationId === conversationId) {
+            await showMessages();
+        }
+
+        await loadConversations();
+
+    } catch (error) {
+        console.error("Özel sticker yükleme hatası:", error);
+        alert("Sticker yüklenemedi: " + error.message);
+    } finally {
+        if (uploadStickerButton) {
+            uploadStickerButton.disabled = false;
+            uploadStickerButton.textContent = "＋ Kendi stickerını yükle";
+        }
+    }
+}
+
+// ======================================================
+// GIF ARAMA VE GÖNDERME SİSTEMİ
+// ======================================================
+
+// Wikimedia Commons ücretsiz GIF araması
+// Sonuçlar doğrudan GIF dosyası olarak alınır.
+
+function showGifMessage(text) {
+    if (!gifResults) return;
+
+    gifResults.innerHTML = "";
+
+    const message = document.createElement("p");
+    message.className = "gif-empty-message";
+    message.textContent = text;
+
+    gifResults.appendChild(message);
+}
+
+function renderGifResults(results) {
+    if (!gifResults) return;
+
+    gifResults.innerHTML = "";
+
+    if (!results.length) {
+        showGifMessage("Bu aramayla eşleşen GIF bulunamadı.");
+        return;
+    }
+
+    results.forEach((result) => {
+        const info = result.imageinfo?.[0];
+
+        if (!info?.url) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "gif-result-button";
+        button.title = result.title || "GIF gönder";
+
+        const image = document.createElement("img");
+        image.src = info.thumburl || info.url;
+        image.alt = result.title || "GIF sonucu";
+        image.loading = "lazy";
+
+        image.onerror = () => {
+            button.remove();
+        };
+
+        button.appendChild(image);
+
+        button.addEventListener("click", async () => {
+            await sendGif({
+                url: info.url,
+                sourceUrl: info.descriptionurl || "",
+                title: result.title || "GIF"
+            });
+        });
+
+        gifResults.appendChild(button);
+    });
+
+    if (!gifResults.children.length) {
+        showGifMessage("GIF önizlemeleri yüklenemedi.");
+    }
+}
+
+async function searchGifs() {
+    if (!gifSearchInput || !gifResults) return;
+
+    const searchTerm = gifSearchInput.value.trim();
+
+    if (!searchTerm) {
+        showGifMessage("Lütfen aramak istediğin GIF'i yaz.");
+        return;
+    }
+
+    const requestId = ++gifSearchRequestId;
+
+    if (gifSearchButton) {
+        gifSearchButton.disabled = true;
+        gifSearchButton.textContent = "Aranıyor...";
+    }
+
+    showGifMessage("GIF'ler aranıyor...");
+
+    if (gifAttribution) {
+        gifAttribution.textContent =
+            "Sonuçlar Wikimedia Commons üzerinden aranıyor.";
+    }
+
+    try {
+        const params = new URLSearchParams({
+            action: "query",
+            generator: "search",
+            gsrsearch: searchTerm + " filemime:image/gif",
+            gsrnamespace: "6",
+            gsrlimit: "20",
+            prop: "imageinfo",
+            iiprop: "url|mime|size",
+            iiurlwidth: "320",
+            format: "json",
+            origin: "*"
+        });
+
+        const response = await fetch(
+            "https://commons.wikimedia.org/w/api.php?" + params.toString()
+        );
+
+        if (!response.ok) {
+            throw new Error("GIF arama servisine ulaşılamadı.");
+        }
+
+        const data = await response.json();
+
+        if (requestId !== gifSearchRequestId) return;
+
+        const pages = Object.values(data.query?.pages || {});
+
+        const results = pages.filter((page) => {
+            const info = page.imageinfo?.[0];
+
+            if (!info) return false;
+            if (info.mime !== "image/gif") return false;
+
+            // Çok büyük GIF dosyalarının gönderilmesini engelle.
+            if (info.size && info.size > 5 * 1024 * 1024) {
+                return false;
+            }
+
+            return Boolean(info.url);
+        });
+
+        renderGifResults(results);
+
+        if (gifAttribution) {
+            gifAttribution.textContent =
+                "GIF kaynakları Wikimedia Commons. Her GIF'in kaynak sayfasına mesajdan ulaşabilirsin.";
+        }
+
+    } catch (error) {
+        console.error("GIF arama hatası:", error);
+        showGifMessage("GIF aranırken bir hata oluştu. Tekrar deneyebilirsin.");
+    } finally {
+        if (requestId === gifSearchRequestId && gifSearchButton) {
+            gifSearchButton.disabled = false;
+            gifSearchButton.textContent = "Ara";
+        }
+    }
+}
+
+// GIF GÖNDER
+
+async function sendGif(gif) {
+    if (!currentUserId || !currentConversationId) {
+        alert("Önce bir sohbete bağlanmalısın.");
+        return;
+    }
+
+    if (!gif?.url) {
+        alert("GIF bağlantısı bulunamadı.");
+        return;
+    }
+
+    const conversationId = currentConversationId;
+
+    try {
+        const { error } = await supabase
+            .from("messages")
+            .insert({
+                conversation_id: conversationId,
+                sender_id: currentUserId,
+                body: "GIF gönderdi",
+                message_type: "gif",
+                gif_url: gif.url,
+                gif_source_url: gif.sourceUrl || null
+            });
+
+        if (error) throw error;
+
+        if (gifPanel) {
+            gifPanel.hidden = true;
+        }
+
+        if (currentConversationId === conversationId) {
+            await showMessages();
+        }
+
+        await loadConversations();
+
+    } catch (error) {
+        console.error("GIF gönderme hatası:", error);
+        alert("GIF gönderilemedi: " + error.message);
+    }
+}
+
+// GIF PANELİ AÇ / KAPAT
+
+if (gifButton && gifPanel) {
+    gifButton.addEventListener("click", () => {
+        if (!currentConversationId) {
+            alert("Önce bir sohbet açmalısın.");
+            return;
+        }
+
+        if (stickerPanel) {
+            stickerPanel.hidden = true;
+        }
+
+        gifPanel.hidden = !gifPanel.hidden;
+
+        if (!gifPanel.hidden && gifSearchInput) {
+            gifSearchInput.focus();
+        }
+    });
+}
+
+if (closeGifPanel) {
+    closeGifPanel.addEventListener("click", () => {
+        if (gifPanel) {
+            gifPanel.hidden = true;
+        }
+    });
+}
+
+if (gifSearchButton) {
+    gifSearchButton.addEventListener("click", searchGifs);
+}
+
+if (gifSearchInput) {
+    gifSearchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchGifs();
+        }
+    });
+}
+
+// ======================================================
 // BİLDİRİM SİSTEMİ
 // ======================================================
 
-// BİLDİRİM BUTONU
 function updateNotificationButton() {
     if (!enableNotificationsButton) return;
 
@@ -369,7 +977,6 @@ function updateNotificationButton() {
     }
 }
 
-// BİLDİRİM İZNİ İSTE
 async function enableNotifications() {
     if (!("Notification" in window)) {
         alert("Tarayıcın masaüstü bildirimlerini desteklemiyor.");
@@ -407,7 +1014,6 @@ async function enableNotifications() {
     }
 }
 
-// BİLDİRİMDE GÖNDERENİN ADINI BUL
 async function getNotificationSenderName(newMessage) {
     const conversation = conversations.find(
         (item) =>
@@ -439,11 +1045,9 @@ async function getNotificationSenderName(newMessage) {
     }
 }
 
-// BİLDİRİM OLUŞTUR
 async function showMessageNotification(newMessage) {
     if (!newMessage || !newMessage.conversation_id) return;
 
-    // Kendi mesajlarımız için bildirim gösterme
     if (newMessage.sender_id === currentUserId) return;
 
     if (
@@ -457,9 +1061,21 @@ async function showMessageNotification(newMessage) {
 
     if (Notification.permission !== "granted") return;
 
+    let notificationBody = newMessage.body || "Yeni bir mesaj gönderdi.";
+
+    if (newMessage.message_type === "sticker") {
+        notificationBody = newMessage.sticker_url
+            ? "Bir sticker gönderdi."
+            : "Bir sticker gönderdi: " + (newMessage.body || "");
+    }
+
+    if (newMessage.message_type === "gif") {
+        notificationBody = "Bir GIF gönderdi.";
+    }
+
     try {
         const notification = new Notification(senderName, {
-            body: newMessage.body || "Yeni bir mesaj gönderdi.",
+            body: notificationBody,
             tag: "raise-chat-" + newMessage.conversation_id
         });
 
@@ -496,7 +1112,6 @@ async function showMessageNotification(newMessage) {
     }
 }
 
-// TÜM SOHBETLERİ DİNLE
 function startNotificationListener() {
     if (!currentUserId) return;
 
@@ -521,29 +1136,24 @@ function startNotificationListener() {
                 schema: "public",
                 table: "messages"
             },
-         async (payload) => {
-    console.log("BİLDİRİM EVENT GELDİ:", payload);
+            async (payload) => {
+                console.log("BİLDİRİM EVENT GELDİ:", payload);
 
-    const newMessage = payload?.new;
+                const newMessage = payload?.new;
 
-    if (!newMessage) return;
+                if (!newMessage) return;
 
-    // Yeni mesaj açık olan sohbete aitse ekranı yenile.
-    if (
-        currentConversationId &&
-        newMessage.conversation_id === currentConversationId
-    ) {
-        console.log("AÇIK SOHBETTE YENİ MESAJ ALGILANDI.");
+                if (
+                    currentConversationId &&
+                    newMessage.conversation_id === currentConversationId
+                ) {
+                    console.log("AÇIK SOHBETTE YENİ MESAJ ALGILANDI.");
+                    await showMessages();
+                }
 
-        await showMessages();
-    }
-
-    // Sol taraftaki sohbet listesini güncelle.
-    await loadConversations();
-
-    // Bildirimi oluştur.
-    await showMessageNotification(newMessage);
-}
+                await loadConversations();
+                await showMessageNotification(newMessage);
+            }
         )
         .subscribe((status) => {
             console.log("BİLDİRİM DİNLEYİCİSİ:", status);
@@ -564,7 +1174,6 @@ function startNotificationListener() {
     notificationChannel = channel;
 }
 
-// BİLDİRİM BUTONU
 if (enableNotificationsButton) {
     enableNotificationsButton.addEventListener(
         "click",
@@ -661,6 +1270,7 @@ async function initializeApp() {
             updateNotificationButton();
             startNotificationListener();
         }
+
     } catch (error) {
         console.error("Uygulama başlatılamadı:", error);
         alert("Uygulama başlatılamadı: " + error.message);
@@ -740,6 +1350,7 @@ async function login() {
             updateNotificationButton();
             startNotificationListener();
         }
+
     } catch (error) {
         console.error("Profil oluşturma hatası:", error);
         alert("Kayıt başarısız: " + error.message);
@@ -747,6 +1358,7 @@ async function login() {
         loginButton.disabled = false;
     }
 }
+
 if (loginButton) {
     loginButton.addEventListener("click", login);
 }
@@ -758,6 +1370,7 @@ if (usernameInput) {
         }
     });
 }
+
 // ======================================================
 // SOHBET LİSTESİ
 // ======================================================
@@ -799,7 +1412,10 @@ async function loadConversations() {
     }
 }
 
+// ======================================================
 // SOHBET LİSTESİNİ ÇİZ
+// ======================================================
+
 function renderConversationList() {
     if (!conversationPlaceholder) return;
 
@@ -872,6 +1488,7 @@ function renderConversationList() {
         name.style.fontSize = "14px";
 
         const preview = document.createElement("span");
+
         preview.textContent =
             conversation.last_message || "Henüz mesaj yok";
 
@@ -887,7 +1504,6 @@ function renderConversationList() {
 
         info.append(name, preview);
 
-        // ÜÇ NOKTA MENÜSÜ
         const menuButton = document.createElement("button");
         menuButton.type = "button";
         menuButton.textContent = "⋮";
@@ -995,6 +1611,14 @@ async function openConversation(conversationId) {
 
     currentConversationId = conversationId;
 
+    if (stickerPanel) {
+        stickerPanel.hidden = true;
+    }
+
+    if (gifPanel) {
+        gifPanel.hidden = true;
+    }
+
     if (chatScreen) {
         chatScreen.classList.add("mobile-chat-open");
     }
@@ -1041,7 +1665,10 @@ if (connectButton) {
             if (error) throw error;
 
             if (!data) {
-                throw new Error("Sohbet bağlantısı için yanıt alınamadı.");
+                throw new Error(
+                    "Davet kodu geçersiz olabilir veya deneme sınırına ulaşmış olabilirsin. " +
+                    "Kodunu kontrol et; çok fazla yanlış deneme yaptıysan 15 dakika bekle."
+                );
             }
 
             if (inviteCode) {
@@ -1066,7 +1693,6 @@ if (connectButton) {
 // MESAJLARI YÜKLE
 // ======================================================
 
-
 async function showMessages() {
     if (!currentConversationId || !messages) return;
 
@@ -1089,7 +1715,7 @@ async function showMessages() {
 
     const { data, error } = await supabase
         .from("messages")
-        .select("id, sender_id, body, created_at")
+        .select("id, sender_id, body, created_at, message_type, sticker_url, gif_url, gif_source_url")
         .eq("conversation_id", selectedConversationId)
         .order("created_at", { ascending: false })
         .limit(1000);
@@ -1110,6 +1736,42 @@ async function showMessages() {
     }
 
     const sortedMessages = [...data].reverse();
+
+    // Özel sticker görselleri için geçici görüntüleme bağlantıları oluştur.
+    const stickerPaths = [
+        ...new Set(
+            sortedMessages
+                .filter(
+                    (item) =>
+                        item.message_type === "sticker" &&
+                        item.sticker_url
+                )
+                .map((item) => item.sticker_url)
+        )
+    ];
+
+    const stickerUrlMap = {};
+
+    await Promise.all(
+        stickerPaths.map(async (path) => {
+            try {
+                const { data: signedData, error: signedError } =
+                    await supabase
+                        .storage
+                        .from("stickers")
+                        .createSignedUrl(path, 3600);
+
+                if (signedError) throw signedError;
+
+                stickerUrlMap[path] = signedData?.signedUrl || null;
+            } catch (error) {
+                console.error("Sticker görüntüleme bağlantısı alınamadı:", error);
+                stickerUrlMap[path] = null;
+            }
+        })
+    );
+
+    if (currentConversationId !== selectedConversationId) return;
 
     const today = new Date();
     const yesterday = new Date();
@@ -1141,7 +1803,6 @@ async function showMessages() {
     sortedMessages.forEach((item) => {
         const messageDate = new Date(item.created_at);
 
-        // Gün değiştiğinde tarih ayıracı ekle.
         const currentDateKey = getDateKey(messageDate);
 
         if (currentDateKey !== previousDateKey) {
@@ -1169,10 +1830,8 @@ async function showMessages() {
         const senderName =
             chatUsernames[item.sender_id] || "Bilinmeyen kullanıcı";
 
-        const messageText = document.createElement("div");
-        messageText.textContent = senderName + ": " + item.body;
-
         const timeText = document.createElement("div");
+
         timeText.textContent = messageDate.toLocaleTimeString("tr-TR", {
             hour: "2-digit",
             minute: "2-digit",
@@ -1186,7 +1845,138 @@ async function showMessages() {
             marginTop: "5px"
         });
 
-        message.appendChild(messageText);
+        // GIF MESAJI
+        if (item.message_type === "gif") {
+            const senderLabel = document.createElement("div");
+            senderLabel.textContent = senderName;
+
+            Object.assign(senderLabel.style, {
+                fontSize: "11px",
+                color: "#e2d5f3",
+                marginBottom: "5px"
+            });
+
+            message.appendChild(senderLabel);
+
+            if (item.gif_url) {
+                const gifImage = document.createElement("img");
+
+                gifImage.src = item.gif_url;
+                gifImage.alt = "Gönderilen GIF";
+                gifImage.loading = "lazy";
+
+                Object.assign(gifImage.style, {
+                    display: "block",
+                    maxWidth: "220px",
+                    maxHeight: "220px",
+                    width: "auto",
+                    height: "auto",
+                    objectFit: "contain",
+                    borderRadius: "9px"
+                });
+
+                gifImage.onerror = () => {
+                    gifImage.alt = "GIF yüklenemedi";
+                    gifImage.style.display = "none";
+
+                    const errorText = document.createElement("div");
+                    errorText.textContent = "GIF görüntülenemedi.";
+
+                    Object.assign(errorText.style, {
+                        fontSize: "12px",
+                        color: "#e8cfff"
+                    });
+
+                    message.insertBefore(errorText, timeText);
+                };
+
+                message.appendChild(gifImage);
+
+                if (item.gif_source_url) {
+                    const sourceLink = document.createElement("a");
+
+                    sourceLink.href = item.gif_source_url;
+                    sourceLink.target = "_blank";
+                    sourceLink.rel = "noopener noreferrer";
+                    sourceLink.textContent = "Kaynağı görüntüle";
+
+                    Object.assign(sourceLink.style, {
+                        display: "block",
+                        fontSize: "10px",
+                        color: "#d8c9e8",
+                        marginTop: "5px",
+                        textDecoration: "underline"
+                    });
+
+                    message.appendChild(sourceLink);
+                }
+            } else {
+                const errorText = document.createElement("div");
+                errorText.textContent = "GIF bağlantısı bulunamadı.";
+                message.appendChild(errorText);
+            }
+
+        // STICKER MESAJI
+        } else if (item.message_type === "sticker") {
+            const senderLabel = document.createElement("div");
+            senderLabel.textContent = senderName;
+
+            Object.assign(senderLabel.style, {
+                fontSize: "11px",
+                color: "#e2d5f3",
+                marginBottom: "5px"
+            });
+
+            message.appendChild(senderLabel);
+
+            if (item.sticker_url) {
+                const imageUrl = stickerUrlMap[item.sticker_url];
+
+                if (imageUrl) {
+                    const stickerImage = document.createElement("img");
+
+                    stickerImage.src = imageUrl;
+                    stickerImage.alt = "Sticker";
+                    stickerImage.loading = "lazy";
+                    stickerImage.className = "message-sticker";
+
+                    stickerImage.onerror = () => {
+                        stickerImage.alt = "Sticker yüklenemedi";
+                    };
+
+                    message.appendChild(stickerImage);
+                } else {
+                    const errorText = document.createElement("div");
+                    errorText.textContent = "Sticker görüntülenemedi.";
+
+                    Object.assign(errorText.style, {
+                        fontSize: "12px",
+                        color: "#e8cfff"
+                    });
+
+                    message.appendChild(errorText);
+                }
+            } else {
+                const emojiSticker = document.createElement("div");
+                emojiSticker.textContent = item.body || "✨";
+
+                Object.assign(emojiSticker.style, {
+                    fontSize: "48px",
+                    lineHeight: "1.3",
+                    textAlign: "center",
+                    padding: "4px"
+                });
+
+                message.appendChild(emojiSticker);
+            }
+
+        // NORMAL METİN MESAJI
+        } else {
+            const messageText = document.createElement("div");
+            messageText.textContent = senderName + ": " + item.body;
+            message.appendChild(messageText);
+        }
+
         message.appendChild(timeText);
 
         Object.assign(message.style, {
@@ -1207,7 +1997,6 @@ async function showMessages() {
     messages.scrollTop = messages.scrollHeight;
 }
 
-
 // ======================================================
 // REALTIME MESAJ DİNLEYİCİSİ
 // ======================================================
@@ -1215,20 +2004,14 @@ async function showMessages() {
 async function subscribeToMessages(conversationId) {
     if (!conversationId) return;
 
-    // Önce önceki sohbet kanalını kapat.
     if (realtimeChannel) {
         const oldChannel = realtimeChannel;
         realtimeChannel = null;
         await supabase.removeChannel(oldChannel);
     }
 
-    // Kullanıcı bu sırada başka bir sohbete geçtiyse eski kanalı açma.
     if (currentConversationId !== conversationId) return;
 
-    /*
-      Supabase tarafında conversation_id filtresi kullanmıyoruz.
-      Gelen mesajın sohbet kontrolünü tarayıcı tarafında yapıyoruz.
-    */
     const channel = supabase
         .channel("raise-chat-conversation-" + conversationId + "-" + currentUserId)
         .on(
@@ -1243,19 +2026,16 @@ async function subscribeToMessages(conversationId) {
 
                 if (!newMessage) return;
 
-                // Başka bir sohbete ait mesajları bu ekrana uygulama.
                 if (newMessage.conversation_id !== conversationId) return;
 
                 console.log("SOHBET MESAJ EVENTİ:", newMessage);
                 console.log("DİNLENEN SOHBET:", conversationId);
                 console.log("AÇIK SOHBET:", currentConversationId);
 
-                // Olay geldiğinde hâlâ aynı sohbet açıksa mesajları yeniden yükle.
                 if (currentConversationId === conversationId) {
                     await showMessages();
                 }
 
-                // Sol taraftaki son mesaj önizlemesini de güncelle.
                 await loadConversations();
             }
         )
@@ -1320,6 +2100,7 @@ async function sendMessage() {
         }
 
         await loadConversations();
+
     } catch (error) {
         console.error("Mesaj gönderme hatası:", error);
         alert("Mesaj gönderilemedi: " + error.message);
@@ -1352,7 +2133,6 @@ let lastConversationRefresh = 0;
 async function refreshOpenConversation() {
     if (!currentUserId || !currentConversationId) return;
 
-    // Aynı anda üst üste birden fazla yenileme başlatma.
     const now = Date.now();
 
     if (now - lastConversationRefresh < 800) return;
@@ -1408,6 +2188,7 @@ async function hideConversation(conversationId) {
         await loadConversations();
 
         alert("Sohbet kendi listenden kaldırıldı. Mesajlar silinmedi.");
+
     } catch (error) {
         console.error("Sohbet gizleme hatası:", error);
         alert("Sohbet gizlenemedi: " + error.message);
