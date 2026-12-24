@@ -152,28 +152,63 @@
                         </button>
                     </section>
 
-                    <!-- STICKER PANELİ -->
-                    <div id="stickerPanel" class="sticker-panel" hidden>
-                        <div class="sticker-panel-header">
-                            <strong>Stickerlar</strong>
-                            <button type="button" id="closeStickerPanel">✕</button>
-                        </div>
+<!-- STICKER PANELİ -->
+<div id="stickerPanel" class="sticker-panel" hidden>
+    <div class="sticker-panel-header">
+        <strong>Stickerlar</strong>
+        <button type="button" id="closeStickerPanel" aria-label="Sticker panelini kapat">✕</button>
+    </div>
 
-                        <div id="stickerGrid" class="sticker-grid"></div>
+    <!-- STICKER ARAMA -->
+    <div class="sticker-search-area">
+        <input
+            type="search"
+            id="stickerSearchInput"
+            placeholder="Sticker ara... Örn: kedi, aşk, komik"
+            autocomplete="off"
+            maxlength="100"
+        >
 
-                        <div class="sticker-upload-area">
-                            <input
-                                type="file"
-                                id="stickerFileInput"
-                                accept="image/png,image/jpeg,image/webp,image/gif"
-                                hidden
-                            >
+        <button type="button" id="stickerSearchButton">
+            Ara
+        </button>
+    </div>
 
-                            <button type="button" id="uploadStickerButton">
-                                ＋ Kendi stickerını yükle
-                            </button>
-                        </div>
-                    </div>
+    <!-- ARAMA SONUÇLARI -->
+    <div class="sticker-search-section">
+        <div class="sticker-section-heading">
+            <strong>Arama sonuçları</strong>
+        </div>
+
+        <div id="stickerSearchResults" class="sticker-search-results">
+            <p class="sticker-empty-message">
+                İstediğin sticker'ı arayabilirsin.
+            </p>
+        </div>
+    </div>
+
+    <!-- MEVCUT STICKERLAR -->
+    <div class="sticker-section-heading">
+        <strong>Stickerlarım</strong>
+    </div>
+
+    <div id="stickerGrid" class="sticker-grid"></div>
+
+    <!-- STICKER YÜKLEME -->
+    <div class="sticker-upload-area">
+        <input
+            type="file"
+            id="stickerFileInput"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            hidden
+        >
+
+        <button type="button" id="uploadStickerButton">
+            ＋ Kendi stickerını yükle
+        </button>
+    </div>
+</div>
+
 
                     <!-- GIF ARAMA PANELİ -->
                     <div id="gifPanel" class="gif-panel" hidden>
