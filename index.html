@@ -121,11 +121,91 @@
 
                 <footer class="message-footer">
                     <section class="message-input">
-                        <input type="text" id="messageInput" placeholder="Mesajını yaz..." autocomplete="off" maxlength="5000">
+                        <button
+                            type="button"
+                            id="stickerButton"
+                            aria-label="Stickerları aç"
+                            title="Stickerlar"
+                        >
+                            ☺
+                        </button>
+
+                        <button
+                            type="button"
+                            id="gifButton"
+                            aria-label="GIF ara"
+                            title="GIF ara"
+                        >
+                            GIF
+                        </button>
+
+                        <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Mesajını yaz..."
+                            autocomplete="off"
+                            maxlength="5000"
+                        >
+
                         <button id="sendButton" aria-label="Mesaj gönder">
                             <span>➤</span>
                         </button>
                     </section>
+
+                    <!-- STICKER PANELİ -->
+                    <div id="stickerPanel" class="sticker-panel" hidden>
+                        <div class="sticker-panel-header">
+                            <strong>Stickerlar</strong>
+                            <button type="button" id="closeStickerPanel">✕</button>
+                        </div>
+
+                        <div id="stickerGrid" class="sticker-grid"></div>
+
+                        <div class="sticker-upload-area">
+                            <input
+                                type="file"
+                                id="stickerFileInput"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                hidden
+                            >
+
+                            <button type="button" id="uploadStickerButton">
+                                ＋ Kendi stickerını yükle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- GIF ARAMA PANELİ -->
+                    <div id="gifPanel" class="gif-panel" hidden>
+                        <div class="gif-panel-header">
+                            <strong>GIF ara</strong>
+                            <button type="button" id="closeGifPanel" aria-label="GIF panelini kapat">✕</button>
+                        </div>
+
+                        <div class="gif-search-area">
+                            <input
+                                type="search"
+                                id="gifSearchInput"
+                                placeholder="GIF ara... Örn: komik, mutlu"
+                                autocomplete="off"
+                                maxlength="100"
+                            >
+
+                            <button type="button" id="gifSearchButton">
+                                Ara
+                            </button>
+                        </div>
+
+                        <div id="gifResults" class="gif-results">
+                            <p class="gif-empty-message">
+                                Aramak istediğin GIF'i yaz.
+                            </p>
+                        </div>
+
+                        <p class="gif-attribution" id="gifAttribution">
+                            GIF sonuçları burada görüntülenecek.
+                        </p>
+                    </div>
 
                     <p class="message-hint">ENTER tuşuyla mesaj gönderebilirsin.</p>
                 </footer>
