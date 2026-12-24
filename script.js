@@ -3,6 +3,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = "https://mlljhxdqpibzkxldhmez.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WTaC55ECAvP2Jq47qDqWWg_vmQf-w7k";
+const GIPHY_API_KEY = "VBKRCJL4TjflRUwcUuggzVXn7ca68p8p";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: {
@@ -708,11 +709,8 @@ async function uploadCustomSticker(file) {
 }
 
 // ======================================================
-// GIF ARAMA VE GÖNDERME SİSTEMİ
+// GIPHY GIF ARAMA VE GÖNDERME SİSTEMİ
 // ======================================================
-
-// Wikimedia Commons ücretsiz GIF araması
-// Sonuçlar doğrudan GIF dosyası olarak alınır.
 
 function showGifMessage(text) {
     if (!gifResults) return;
@@ -726,6 +724,8 @@ function showGifMessage(text) {
     gifResults.appendChild(message);
 }
 
+// GIPHY SONUÇLARINI GÖSTER
+
 function renderGifResults(results) {
     if (!gifResults) return;
 
@@ -737,9 +737,7 @@ function renderGifResults(results) {
     }
 
     results.forEach((result) => {
-        const info = result.imageinfo?.[0];
-
-        if (!info?.url) return;
+        if (!result.url) return;
 
         const button = document.createElement("button");
         button.type = "button";
@@ -747,22 +745,30 @@ function renderGifResults(results) {
         button.title = result.title || "GIF gönder";
 
         const image = document.createElement("img");
-        image.src = info.thumburl || info.url;
+        image.src = result.url;
         image.alt = result.title || "GIF sonucu";
         image.loading = "lazy";
 
         image.onerror = () => {
             button.remove();
+
+            if (!gifResults.children.length) {
+                showGifMessage("GIF önizlemeleri yüklenemedi.");
+            }
         };
 
         button.appendChild(image);
 
         button.addEventListener("click", async () => {
+            button.disabled = true;
+
             await sendGif({
-                url: info.url,
-                sourceUrl: info.descriptionurl || "",
+                url: result.url,
+                sourceUrl: result.sourceUrl || "",
                 title: result.title || "GIF"
             });
+
+            button.disabled = false;
         });
 
         gifResults.appendChild(button);
@@ -773,86 +779,92 @@ function renderGifResults(results) {
     }
 }
 
+// GIPHY ÜZERİNDEN GIF ARA
+
 async function searchGifs() {
-    if (!gifSearchInput || !gifResults) return;
+    if (!gifSearchInput || !gifSearchButton || !gifResults) {
+        console.error("GIF arama HTML elemanları bulunamadı.");
+        return;
+    }
 
     const searchTerm = gifSearchInput.value.trim();
 
     if (!searchTerm) {
-        showGifMessage("Lütfen aramak istediğin GIF'i yaz.");
+        showGifMessage("Aramak istediğin GIF'i yaz.");
+        gifSearchInput.focus();
+        return;
+    }
+
+    if (
+        !GIPHY_API_KEY ||
+        GIPHY_API_KEY === "BURAYA_YENI_GIPHY_API_ANAHTARINI_YAZ"
+    ) {
+        showGifMessage("GIPHY API anahtarı eklenmemiş.");
         return;
     }
 
     const requestId = ++gifSearchRequestId;
 
-    if (gifSearchButton) {
-        gifSearchButton.disabled = true;
-        gifSearchButton.textContent = "Aranıyor...";
-    }
-
+    gifSearchButton.disabled = true;
     showGifMessage("GIF'ler aranıyor...");
-
-    if (gifAttribution) {
-        gifAttribution.textContent =
-            "Sonuçlar Wikimedia Commons üzerinden aranıyor.";
-    }
 
     try {
         const params = new URLSearchParams({
-            action: "query",
-            generator: "search",
-            gsrsearch: searchTerm + " filemime:image/gif",
-            gsrnamespace: "6",
-            gsrlimit: "20",
-            prop: "imageinfo",
-            iiprop: "url|mime|size",
-            iiurlwidth: "320",
-            format: "json",
-            origin: "*"
+            api_key: GIPHY_API_KEY,
+            q: searchTerm,
+            limit: "25",
+            offset: "0",
+            rating: "pg-13",
+            lang: "tr"
         });
 
         const response = await fetch(
-            "https://commons.wikimedia.org/w/api.php?" + params.toString()
+            `https://api.giphy.com/v1/gifs/search?${params}`
         );
 
         if (!response.ok) {
-            throw new Error("GIF arama servisine ulaşılamadı.");
+            throw new Error(`GIPHY API hatası: ${response.status}`);
         }
 
         const data = await response.json();
 
         if (requestId !== gifSearchRequestId) return;
 
-        const pages = Object.values(data.query?.pages || {});
+        if (!Array.isArray(data.data)) {
+            throw new Error("GIPHY geçerli bir sonuç döndürmedi.");
+        }
 
-        const results = pages.filter((page) => {
-            const info = page.imageinfo?.[0];
+        const results = data.data
+            .map((gif) => ({
+                // IMG etiketiyle uyumlu GIF görsel adresi
+                url:
+                    gif.images?.fixed_height?.url ||
+                    gif.images?.fixed_width?.url ||
+                    gif.images?.original?.url ||
+                    null,
 
-            if (!info) return false;
-            if (info.mime !== "image/gif") return false;
-
-            // Çok büyük GIF dosyalarının gönderilmesini engelle.
-            if (info.size && info.size > 5 * 1024 * 1024) {
-                return false;
-            }
-
-            return Boolean(info.url);
-        });
+                sourceUrl: gif.url || "",
+                title: gif.title || "GIF"
+            }))
+            .filter((gif) => gif.url);
 
         renderGifResults(results);
 
         if (gifAttribution) {
-            gifAttribution.textContent =
-                "GIF kaynakları Wikimedia Commons. Her GIF'in kaynak sayfasına mesajdan ulaşabilirsin.";
+            gifAttribution.textContent = "Powered by GIPHY";
         }
 
     } catch (error) {
         console.error("GIF arama hatası:", error);
-        showGifMessage("GIF aranırken bir hata oluştu. Tekrar deneyebilirsin.");
+
+        if (requestId === gifSearchRequestId) {
+            showGifMessage(
+                "GIF'ler yüklenemedi. API anahtarını veya internet bağlantını kontrol et."
+            );
+        }
     } finally {
-        if (requestId === gifSearchRequestId && gifSearchButton) {
+        if (requestId === gifSearchRequestId) {
             gifSearchButton.disabled = false;
-            gifSearchButton.textContent = "Ara";
         }
     }
 }
