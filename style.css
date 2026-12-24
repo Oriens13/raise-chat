@@ -1087,3 +1087,298 @@ body.modal-open {
     outline: 2px solid #C29AFF;
     outline-offset: 3px;
 }
+
+/* ==============================
+   STICKER SİSTEMİ
+============================== */
+
+.message-footer {
+    position: relative;
+}
+
+/* STICKER AÇMA BUTONU */
+
+#stickerButton {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: #d9c3ff;
+    background: #292039;
+    border: 1px solid #49345f;
+    border-radius: 12px;
+    font-size: 25px;
+    box-shadow: none;
+}
+
+#stickerButton:hover {
+    color: white;
+    background: #493064;
+    border-color: var(--purple);
+    transform: translateY(-2px);
+}
+
+/* STICKER PANELİ */
+
+.sticker-panel {
+    position: absolute;
+    z-index: 100;
+    left: 28px;
+    bottom: calc(100% - 8px);
+    width: 340px;
+    max-width: calc(100% - 56px);
+    padding: 16px;
+    background: #191423;
+    border: 1px solid #49345f;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px #0009;
+}
+
+.sticker-panel[hidden] {
+    display: none !important;
+}
+
+/* PANEL BAŞLIĞI */
+
+.sticker-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.sticker-panel-header strong {
+    color: var(--text);
+    font-size: 13px;
+}
+
+#closeStickerPanel {
+    width: 29px;
+    height: 29px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #cfc1e5;
+    background: #292039;
+    font-size: 15px;
+}
+
+#closeStickerPanel:hover {
+    background: #493064;
+    color: white;
+}
+
+/* STICKER IZGARASI */
+
+.sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 3px;
+}
+
+.sticker-grid::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sticker-grid::-webkit-scrollbar-thumb {
+    background: #624486;
+    border-radius: 10px;
+}
+
+.sticker-grid button {
+    min-width: 0;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: #252033;
+    color: white;
+    font-size: 34px;
+}
+
+.sticker-grid button:hover {
+    background: #39294e;
+    border-color: var(--purple);
+    transform: scale(1.06);
+}
+
+/* KENDİ STICKERINI YÜKLE */
+
+.sticker-upload-area {
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+}
+
+#uploadStickerButton {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid #8058bd;
+    border-radius: 10px;
+    color: white;
+    background: linear-gradient(135deg, #875bd1, #623aa4);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#uploadStickerButton:hover {
+    filter: brightness(1.2);
+}
+
+/* MESAJ İÇİNDE GÖRÜNEN STICKER */
+
+.message-sticker {
+    display: block;
+    width: auto;
+    max-width: 180px;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+/* MOBİL */
+
+@media (max-width: 760px) {
+    #stickerButton {
+        width: 43px;
+        height: 47px;
+        font-size: 23px;
+    }
+
+    .sticker-panel {
+        left: 10px;
+        bottom: calc(100% - 4px);
+        width: 320px;
+        max-width: calc(100% - 20px);
+        padding: 13px;
+    }
+
+    .sticker-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-height: 200px;
+    }
+
+    .message-sticker {
+        max-width: 150px;
+        max-height: 150px;
+    }
+}
+
+/* GIF ARAMA PANELİ */
+
+.gif-panel {
+    position: absolute;
+    z-index: 110;
+    left: 28px;
+    bottom: calc(100% - 8px);
+    width: 360px;
+    max-width: calc(100% - 56px);
+    padding: 16px;
+    background: #191423;
+    border: 1px solid #49345f;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px #0009;
+}
+
+.gif-panel[hidden] {
+    display: none !important;
+}
+
+.gif-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    color: #eee8ff;
+}
+
+#closeGifPanel {
+    border: none;
+    background: transparent;
+    color: #c6a8ff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.gif-search-area {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+#gifSearchInput {
+    min-width: 0;
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #49345f;
+    border-radius: 9px;
+    background: #211a2d;
+    color: white;
+    outline: none;
+}
+
+#gifSearchButton {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 9px;
+    background: #713fc4;
+    color: white;
+    cursor: pointer;
+}
+
+.gif-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    max-height: 270px;
+    overflow-y: auto;
+}
+
+.gif-result-button {
+    padding: 4px;
+    border: 1px solid #49345f;
+    border-radius: 9px;
+    background: #211a2d;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.gif-result-button img {
+    display: block;
+    width: 100%;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.gif-empty-message {
+    grid-column: 1 / -1;
+    color: #a79bb8;
+    font-size: 13px;
+    text-align: center;
+    padding: 15px 5px;
+}
+
+.gif-attribution {
+    margin: 10px 0 0;
+    color: #a79bb8;
+    font-size: 10px;
+}
+
+#gifButton {
+    min-width: 38px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+@media (max-width: 760px) {
+    .gif-panel {
+        left: 12px;
+        width: 360px;
+        max-width: calc(100% - 24px);
+    }
+}
