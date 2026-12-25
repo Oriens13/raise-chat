@@ -2107,16 +2107,15 @@ async function showMessages() {
 
     if (currentConversationId !== selectedConversationId) return;
 
-    messages.innerHTML = "";
+if (!data || data.length === 0) {
+    messages.innerHTML =
+        '<p class="empty-message">Henüz mesaj yok.</p>';
+    return;
+}
 
-    if (!data || data.length === 0) {
-        messages.innerHTML =
-            '<p class="empty-message">Henüz mesaj yok.</p>';
-        return;
-    }
+const renderFragment = document.createDocumentFragment();
 
-    const sortedMessages = [...data].reverse();
-
+const sortedMessages = [...data].reverse();
     // Yanıtlanan mesajları bul.
     const replyIds = [
         ...new Set(
@@ -2248,7 +2247,7 @@ async function showMessages() {
                 width: "fit-content"
             });
 
-            messages.appendChild(dateDivider);
+          renderFragment.appendChild(dateDivider);
             previousDateKey = currentDateKey;
         }
 
@@ -2464,10 +2463,13 @@ async function showMessages() {
 
         attachReplyGestures(message, item);
 
-        messages.appendChild(message);
+       renderFragment.appendChild(message);
     });
 
-    messages.scrollTop = messages.scrollHeight;
+  if (currentConversationId !== selectedConversationId) return;
+
+messages.replaceChildren(renderFragment);
+messages.scrollTop = messages.scrollHeight;
 }
 
 // ======================================================
