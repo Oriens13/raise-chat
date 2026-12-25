@@ -1540,12 +1540,13 @@ function startNotificationListener() {
                 const newMessage = payload?.new;
                 if (!newMessage) return;
 
-                if (
-                    currentConversationId &&
-                    newMessage.conversation_id === currentConversationId
-                ) {
-                    await showMessages();
-                }
+              if (
+    currentConversationId &&
+    newMessage.conversation_id === currentConversationId &&
+    newMessage.sender_id !== currentUserId
+) {
+    await showMessages();
+}
 
                 await loadConversations();
                 await showMessageNotification(newMessage);
@@ -2502,11 +2503,13 @@ async function subscribeToMessages(conversationId) {
                 if (!newMessage) return;
                 if (newMessage.conversation_id !== conversationId) return;
 
-                if (currentConversationId === conversationId) {
-                    await showMessages();
-                }
+if (currentConversationId === conversationId) {
+    if (newMessage.sender_id !== currentUserId) {
+        await showMessages();
+    }
+}
 
-                await loadConversations();
+await loadConversations();
             }
         )
         .subscribe(status => {
